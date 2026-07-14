@@ -45,6 +45,7 @@ const columns: FooterColumn[] = [
       { label: "Privacy Policy", href: LEGAL_ROUTES.privacy },
       { label: "Cookie Policy", href: LEGAL_ROUTES.cookies },
       { label: "Terms of Service", href: LEGAL_ROUTES.terms },
+      { label: "Acceptable Use", href: LEGAL_ROUTES.acceptableUse },
       { label: "Subprocessors", href: LEGAL_ROUTES.subprocessors },
     ],
   },

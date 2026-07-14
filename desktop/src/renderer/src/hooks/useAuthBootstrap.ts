@@ -13,10 +13,9 @@ export function useAuthBootstrap() {
     const syncUser = async (authenticated: boolean, user?: ReturnType<typeof toAppUser>) => {
       if (authenticated && user) {
         useAppStore.getState().setUser(user);
-        await Promise.all([
-          syncBillingState(user.id),
-          syncAccountData(user.id),
-        ]);
+        // Account sync first (settings/onboarding), then billing wins for plan.
+        await syncAccountData(user.id);
+        await syncBillingState(user.id);
       }
     };
 

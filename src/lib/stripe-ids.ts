@@ -22,9 +22,16 @@ export const STRIPE_PRO_CATALOG = {
   },
 } as const;
 
+function isLiveStripeKey(): boolean {
+  return (process.env.STRIPE_SECRET_KEY ?? "").trim().startsWith("sk_live_");
+}
+
 function envOrDefault(value: string | undefined, fallback: string): string {
   const trimmed = value?.trim();
-  return trimmed || fallback;
+  if (trimmed) return trimmed;
+  // Never silently use test catalog IDs with a live Stripe secret.
+  if (isLiveStripeKey()) return "";
+  return fallback;
 }
 
 /** Pro monthly price ID — accepts legacy STRIPE_PRICE_PRO_MONTHLY. */

@@ -61,7 +61,7 @@ export function LegalDocument({
                 Related policies
               </p>
               <p className="mt-2 text-[14px] text-[#71717a]">
-                Learn about our privacy practices, refund policy, and cancellation
+                Learn about our privacy practices, billing terms, and cancellation
                 terms.
               </p>
               <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-3">

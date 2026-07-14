@@ -248,7 +248,7 @@ function GeneralPanel({ onRequestUpgrade }: { onRequestUpgrade: () => void }) {
               ? invisible
                 ? "The overlay is hidden from Zoom, Meet, Teams, and recordings"
                 : "The overlay is visible to screen-sharing software"
-              : "Not available on your plan"
+              : "Upgrade to Pro to hide the overlay from screen share"
           }
           action={
             <Switch
@@ -457,10 +457,10 @@ function ContactPanel() {
       <PanelHeader title="Contact Support" subtitle="We're here to help" />
       <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-5 text-center">
         <p className="text-[13px] font-medium text-zinc-800">Email us anytime</p>
-        <p className="mt-1 text-[12px] text-zinc-500">support@replii.app — we respond within 24 hours.</p>
+        <p className="mt-1 text-[12px] text-zinc-500">support@replii.ai — we respond within 24 hours.</p>
         <button
           type="button"
-          onClick={() => void window.replii?.openExternal?.("mailto:support@replii.app")}
+          onClick={() => void window.replii?.openExternal?.("mailto:support@replii.ai")}
           className="mt-4 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-[12px] font-medium text-zinc-700 hover:bg-zinc-50"
         >
           Send email

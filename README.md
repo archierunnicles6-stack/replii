@@ -63,7 +63,7 @@ Copy `.env.example` → `.env` at the repo root and `desktop/.env.example` → `
 
 Required for production:
 
-- **OpenAI** — `OPENAI_API_KEY` (site) and `VITE_OPENAI_API_KEY` (desktop, baked in at build time)
+- **OpenAI** — `OPENAI_API_KEY` on the Next.js/Vercel server only (never in the desktop client)
 - **Supabase** — URL, anon key, service role; run `supabase db push`
 - **Stripe** — live secret key, webhook secret, and price IDs on Vercel
 - **Google OAuth** — see comments in `.env.example`
@@ -88,13 +88,13 @@ Configure these in **Settings → Secrets and variables → Actions** before tag
 
 | Secret | Purpose |
 |--------|---------|
-| `VITE_OPENAI_API_KEY` | Baked into desktop builds |
 | `VITE_SUPABASE_URL` | Auth |
 | `VITE_SUPABASE_ANON_KEY` | Auth |
 | `VITE_GOOGLE_CLIENT_ID` | Google sign-in |
-| `VITE_API_BASE_URL` | Billing API (default: `https://replii-lac.vercel.app`) |
+| `VITE_API_BASE_URL` | Billing + AI API (default: `https://replii-lac.vercel.app`) |
 | `VITE_LEGAL_BASE_URL` | Legal pages (default: `https://replii.ai`) |
-| `VITE_ADMIN_EMAIL` | Optional admin panel access |
+
+OpenAI, Stripe, and `ADMIN_EMAIL` stay on Vercel — desktop never ships secret API keys.
 
 ### Launch checklist
 
@@ -108,22 +108,24 @@ Configure these in **Settings → Secrets and variables → Actions** before tag
 
 **Supabase**
 
-- [ ] `supabase db push` — migrations applied
+- [ ] `supabase db push` — migrations applied (includes billing-plan lock trigger)
 - [ ] Google OAuth redirect: `https://<project>.supabase.co/auth/v1/callback`
 - [ ] Redirect URLs include `http://127.0.0.1:42817/auth/callback` (desktop) and `https://replii.ai/auth/callback`
 
 **Desktop**
 
 - [ ] Fill `desktop/.env` with production `VITE_*` keys (match Vercel/Supabase)
+- [ ] Set `VITE_ADMIN_EMAIL` for admin panel access
 - [ ] Tag `v0.1.1` (or current `package.json` version) to trigger **Desktop Release** workflow
 - [ ] Confirm GitHub Release has `Replii.dmg` and `Replii-Setup.exe`
+- [ ] Mac public releases: sign+notarize locally with `npm run package:mac:release` (CI ships unsigned DMG)
 - [ ] Test download buttons on the marketing site
 
 **Smoke test**
 
-- [ ] Sign up (email + Google) → profile → role → try shortcuts → paywall → dashboard
-- [ ] Start a session, overlay assist works, meeting saves to Activity
-- [ ] Pro checkout + billing portal
+- [ ] Sign up (email + Google) → permissions → try shortcuts → paywall → dashboard
+- [ ] Start a session, overlay assist works, free quota drains, meeting saves to Activity
+- [ ] Pro checkout + billing portal + screen-share hide toggle
 
 ## Stack
 

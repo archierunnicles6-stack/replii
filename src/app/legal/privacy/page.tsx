@@ -49,7 +49,8 @@ export default function PrivacyPage() {
       }
       highlight={
         <>
-          Replii does not sell your data or train on your data. You can email{" "}
+          Replii does not sell your personal data and does not use your call
+          content to train public AI models. You can email{" "}
           <a href={`mailto:${LEGAL.contact.privacy}`} className="font-medium underline">
             {LEGAL.contact.privacy}
           </a>{" "}
@@ -60,7 +61,6 @@ export default function PrivacyPage() {
       sections={privacySections}
       relatedLinks={[
         { href: LEGAL_ROUTES.terms, label: "Terms of Service" },
-        { href: LEGAL_ROUTES.privacy, label: "Privacy Policy" },
         { href: LEGAL_ROUTES.cookies, label: "Cookie Policy" },
         { href: LEGAL_ROUTES.acceptableUse, label: "Acceptable Use Policy" },
         { href: LEGAL_ROUTES.subprocessors, label: "Subprocessors" },

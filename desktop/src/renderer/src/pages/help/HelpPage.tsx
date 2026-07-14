@@ -50,7 +50,7 @@ export function HelpPage() {
       <div className="mt-8 rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-center">
         <p className="text-[14px] font-medium text-zinc-800">Need more help?</p>
         <p className="mt-1 text-[13px] text-zinc-500">
-          Email support@replii.app — we respond within 24 hours.
+          Email support@replii.ai — we respond within 24 hours.
         </p>
       </div>
     </div>

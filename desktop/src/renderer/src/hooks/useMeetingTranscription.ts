@@ -18,7 +18,6 @@ import {
 import { normalizeTranscriptText } from "../services/transcript";
 import {
   bootstrapOpenAIKey,
-  getOpenAIKeySync,
   MIN_SPEECH_BLOB_BYTES,
   transcribeAudioChunk,
 } from "../services/whisper";
@@ -289,7 +288,11 @@ export function useMeetingTranscription(
   const transcribersRef = useRef<StreamTranscriber[]>([]);
   const audioLevelStopRef = useRef<(() => void) | null>(null);
   const sessionStartRef = useRef<number | null>(null);
-  const [aiReady, setAiReady] = useState(!!getOpenAIKeySync());
+  const [aiReady, setAiReady] = useState(false);
+
+  useEffect(() => {
+    void bootstrapOpenAIKey().then((ready) => setAiReady(!!ready));
+  }, []);
 
   const [captureRetry, setCaptureRetry] = useState(0);
   const [micAccessGranted, setMicAccessGranted] = useState<boolean | null>(null);
@@ -419,7 +422,7 @@ export function useMeetingTranscription(
           setHasMicCapture(true);
           setMicAccessGranted(true);
           setAudioSource("microphone");
-          if (!getOpenAIKeySync()) setCaptureError("no-api-key");
+          if (!aiReady) setCaptureError("no-api-key");
 
           const levelStream =
             typeof micStream.clone === "function" ? micStream.clone() : micStream;
@@ -457,7 +460,7 @@ export function useMeetingTranscription(
       audioLevelStopRef.current?.();
       audioLevelStopRef.current = null;
     };
-  }, [active, audioCaptureMode, startTranscriber, useCallAudioPath, useMicPath, captureRetry]);
+  }, [active, audioCaptureMode, startTranscriber, useCallAudioPath, useMicPath, captureRetry, aiReady]);
 
   useEffect(() => {
     if (!active || !captureError) return;

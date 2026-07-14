@@ -504,9 +504,14 @@ export const useAppStore = create<AppState>()(
           if (isPaidPlan(plan) && !s.paywallComplete) {
             updates.paywallComplete = true;
           }
-          const invisible = normalizedInvisibleSetting(plan, s.settings.invisible);
-          if (invisible !== s.settings.invisible) {
-            updates.settings = { ...s.settings, invisible };
+          // Pro includes undetectable overlay — turn protection on when upgrading.
+          let nextInvisible = s.settings.invisible;
+          if (isPaidPlan(plan) && !isPaidPlan(s.plan)) {
+            nextInvisible = true;
+          }
+          nextInvisible = normalizedInvisibleSetting(plan, nextInvisible);
+          if (nextInvisible !== s.settings.invisible) {
+            updates.settings = { ...s.settings, invisible: nextInvisible };
           }
           return withAccountProfile(s, updates);
         });

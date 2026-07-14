@@ -1,5 +1,4 @@
 import { speechLangFromSetting } from "./transcript";
-import { OPENAI_MODELS } from "../lib/openai-config";
 
 const MIN_BLOB_BYTES = 96;
 const MIN_SPEECH_BLOB_BYTES = 1400;
@@ -30,17 +29,6 @@ const HALLUCINATION_PATTERNS = [
   /^goodbye\.?$/i,
 ];
 
-interface WhisperSegment {
-  text?: string;
-  avg_logprob?: number;
-  no_speech_prob?: number;
-}
-
-interface WhisperVerboseResponse {
-  text?: string;
-  segments?: WhisperSegment[];
-}
-
 function extensionForMime(mimeType: string): string {
   if (mimeType.includes("ogg")) return "ogg";
   if (mimeType.includes("mp4") || mimeType.includes("m4a")) return "m4a";
@@ -52,63 +40,29 @@ export function whisperLangFromSetting(meetingLanguage: string): string | undefi
   return WHISPER_LANG_MAP[bcp47];
 }
 
-function isLikelyWhisperHallucination(text: string, segments?: WhisperSegment[]): boolean {
+function isLikelyWhisperHallucination(text: string): boolean {
   const trimmed = text.trim();
   if (!trimmed) return true;
-
-  if (segments?.length) {
-    const avgNoSpeech =
-      segments.reduce((sum, seg) => sum + (seg.no_speech_prob ?? 0), 0) / segments.length;
-    const avgLogprob =
-      segments.reduce((sum, seg) => sum + (seg.avg_logprob ?? 0), 0) / segments.length;
-    if (avgNoSpeech > 0.62) return true;
-    if (avgLogprob < -1.05) return true;
-  }
-
   return HALLUCINATION_PATTERNS.some((pattern) => pattern.test(trimmed));
 }
 
-let cachedKey: string | undefined;
-let bootstrapPromise: Promise<string | undefined> | null = null;
-
-function readBuiltInKey(): string | undefined {
-  const key = import.meta.env.VITE_OPENAI_API_KEY?.trim();
-  return key || undefined;
-}
-
+/** OpenAI keys are never available in the renderer — always undefined. */
 export function getOpenAIKeySync(): string | undefined {
-  return cachedKey || readBuiltInKey();
+  return undefined;
 }
 
+/** True when the user has a session so server-side AI can run. */
 export async function bootstrapOpenAIKey(): Promise<string | undefined> {
-  if (cachedKey) return cachedKey;
-
-  const builtIn = readBuiltInKey();
-  if (builtIn) {
-    cachedKey = builtIn;
-    return cachedKey;
+  try {
+    const { getAccessToken } = await import("../lib/api-client");
+    const token = await getAccessToken();
+    return token ? "server" : undefined;
+  } catch {
+    return undefined;
   }
-
-  if (!bootstrapPromise) {
-    bootstrapPromise = window.replii
-      ?.getOpenAIKey?.()
-      .then((key) => {
-        const trimmed = key?.trim();
-        cachedKey = trimmed || undefined;
-        return cachedKey;
-      })
-      .catch(() => undefined)
-      .finally(() => {
-        bootstrapPromise = null;
-      });
-  }
-
-  return bootstrapPromise;
 }
 
 export async function getOpenAIKey(): Promise<string | undefined> {
-  const existing = getOpenAIKeySync();
-  if (existing) return existing;
   return bootstrapOpenAIKey();
 }
 
@@ -117,37 +71,38 @@ export async function transcribeAudioChunk(
   meetingLanguage: string,
   mimeType = "audio/webm",
 ): Promise<string | null> {
-  const apiKey = await getOpenAIKey();
-  if (!apiKey || blob.size < MIN_BLOB_BYTES) return null;
-
-  const ext = extensionForMime(mimeType);
-  const formData = new FormData();
-  formData.append("file", blob, `audio.${ext}`);
-  formData.append("model", OPENAI_MODELS.whisper);
-  formData.append("response_format", "verbose_json");
-  formData.append("temperature", "0");
-
-  const lang = whisperLangFromSetting(meetingLanguage);
-  if (lang) formData.append("language", lang);
+  if (blob.size < MIN_BLOB_BYTES) return null;
 
   try {
-    const res = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+    const { apiUrl, authMultipartHeaders } = await import("../lib/api-client");
+
+    const ext = extensionForMime(mimeType);
+    const formData = new FormData();
+    formData.append("file", blob, `audio.${ext}`);
+
+    const lang = whisperLangFromSetting(meetingLanguage);
+    if (lang) formData.append("language", lang);
+
+    const res = await fetch(await apiUrl("/api/transcribe"), {
       method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}` },
+      headers: await authMultipartHeaders(),
       body: formData,
     });
 
     if (!res.ok) {
-      console.warn("[replii] Whisper failed:", res.status, await res.text().catch(() => ""));
+      console.warn("[replii] Whisper failed:", res.status);
       return null;
     }
 
-    const data = (await res.json()) as WhisperVerboseResponse;
+    const data = (await res.json()) as { text?: string };
     const text = data.text?.trim();
-    if (!text || isLikelyWhisperHallucination(text, data.segments)) return null;
+    if (!text || isLikelyWhisperHallucination(text)) return null;
     return text;
   } catch (err) {
-    console.warn("[replii] Whisper error:", err);
+    console.warn(
+      "[replii] Whisper error:",
+      err instanceof Error ? err.message : "failed",
+    );
     return null;
   }
 }

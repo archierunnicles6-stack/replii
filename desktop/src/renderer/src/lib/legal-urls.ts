@@ -7,6 +7,7 @@ export const legalLinks = {
   privacy: `${baseUrl}/legal/privacy`,
   acceptableUse: `${baseUrl}/legal/acceptable-use`,
   cookies: `${baseUrl}/legal/cookies`,
+  subprocessors: `${baseUrl}/legal/subprocessors`,
 } as const;
 
 export function openLegalLink(url: string) {

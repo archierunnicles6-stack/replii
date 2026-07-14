@@ -88,11 +88,41 @@ if (useP12 && p12 && !existsSync(p12)) {
 
 console.log("[replii] Building signed + notarized Replii.dmg (secrets stay local — not committed).\n");
 
-const result = spawnSync("npm", ["run", "package:mac"], {
+const prepare = spawnSync("node", ["scripts/prepare-ci-build.mjs"], {
   cwd: desktopRoot,
   stdio: "inherit",
-  env: { ...process.env, REPLII_RELEASE_SIGN: "1" },
+  env: process.env,
+});
+if ((prepare.status ?? 1) !== 0) process.exit(prepare.status ?? 1);
+
+const icons = spawnSync("node", ["scripts/ensure-icon.mjs"], {
+  cwd: desktopRoot,
+  stdio: "inherit",
+  env: process.env,
+});
+if ((icons.status ?? 1) !== 0) process.exit(icons.status ?? 1);
+
+const build = spawnSync("npm", ["run", "build"], {
+  cwd: desktopRoot,
+  stdio: "inherit",
+  env: process.env,
   shell: true,
 });
+if ((build.status ?? 1) !== 0) process.exit(build.status ?? 1);
+
+const result = spawnSync(
+  "npx",
+  ["electron-builder", "--mac", "--config.mac.notarize=true"],
+  {
+    cwd: desktopRoot,
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      REPLII_RELEASE_SIGN: "1",
+      CSC_IDENTITY_AUTO_DISCOVERY: "true",
+    },
+    shell: true,
+  },
+);
 
 process.exit(result.status ?? 1);

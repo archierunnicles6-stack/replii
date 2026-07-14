@@ -35,10 +35,6 @@ function parseEnvFile(contents: string): Record<string, string> {
   return vars;
 }
 
-function loadOpenAIKey(): string | undefined {
-  return loadEnvVar("VITE_OPENAI_API_KEY");
-}
-
 const DEFAULT_BILLING_API_BASE = "https://replii-lac.vercel.app";
 
 function loadEnvVar(key: string): string | undefined {
@@ -822,8 +818,6 @@ app.whenReady().then(async () => {
 
   ipcMain.handle("replii:ensure-microphone", async () => fixMicAccess());
 
-  ipcMain.handle("replii:get-openai-key", () => loadOpenAIKey());
-
   ipcMain.handle("replii:get-api-base-url", () => loadBillingApiBase());
 
   ipcMain.handle(
@@ -1070,7 +1064,16 @@ app.whenReady().then(async () => {
   });
 
   ipcMain.handle("replii:open-external", (_event, url: string) => {
-    return shell.openExternal(url);
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "https:" && parsed.protocol !== "mailto:") {
+        console.warn("[replii] Blocked openExternal scheme:", parsed.protocol);
+        return false;
+      }
+      return shell.openExternal(url);
+    } catch {
+      return false;
+    }
   });
 
   ipcMain.handle("replii:get-permission-status", () => getPermissionStatus());

@@ -128,7 +128,7 @@ export function ListeningPill({
   const statusText = (() => {
     if (error === "mic-optional") return "Listening…";
     if (error === "screen-blocked") return "Call audio blocked";
-    if (error === "no-api-key") return "AI key missing";
+    if (error === "no-api-key") return "Sign in required";
     if (error) return "Mic blocked";
     if (!listening) return "Paused";
     return "Listening…";
@@ -206,7 +206,7 @@ export function ListeningPill({
                 Security → Screen Recording (macOS uses this for call audio only), then restart your session.
               </>
             ) : error === "no-api-key" ? (
-              <>Replii needs an OpenAI API key to transcribe speech. Add it in desktop/.env and restart.</>
+              <>Sign in to Replii so live AI coaching can reach the secure server API.</>
             ) : (
               <>
                 System Settings → Privacy &amp; Security → Microphone → turn on{" "}

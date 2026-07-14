@@ -77,7 +77,6 @@ export interface RepliiAPI {
   openExternal?: (url: string) => Promise<void>;
   getDesktopAudioSources: () => Promise<Array<{ id: string; name: string }>>;
   ensureMicrophone: () => Promise<boolean>;
-  getOpenAIKey: () => Promise<string | undefined>;
   getApiBaseUrl: () => Promise<string>;
   onMicGranted: (callback: () => void) => () => void;
   sampleBackdrop: (rect: {
@@ -202,7 +201,6 @@ const repliiAPI: RepliiAPI = {
     return sources.map(({ id, name }) => ({ id, name }));
   },
   ensureMicrophone: () => ipcRenderer.invoke("replii:ensure-microphone"),
-  getOpenAIKey: () => ipcRenderer.invoke("replii:get-openai-key"),
   getApiBaseUrl: () => ipcRenderer.invoke("replii:get-api-base-url"),
   onMicGranted: (callback) => {
     const handler = () => callback();
