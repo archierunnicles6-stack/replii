@@ -97,9 +97,8 @@ export const privacySections: LegalSection[] = [
           <LegalLi>
             <LegalStrong>Other Information You Provide.</LegalStrong> We receive
             other information from you when you choose to interact with us in
-            other ways, such as if you sign up for one of our webinars or
-            newsletters, participate in a research study or event, or otherwise
-            communicate with us.
+            other ways when you contact us for support or sales (for example via
+            email), or when you communicate with us about the Services.
           </LegalLi>
         </LegalUl>
 
@@ -131,9 +130,10 @@ export const privacySections: LegalSection[] = [
             collected may depend on the type of device you use and its settings.
           </LegalLi>
           <LegalLi>
-            <LegalStrong>Analytics.</LegalStrong> We may use a variety of online
-            analytics products that use cookies to help us analyze how users use
-            our Services and enhance your experience when you use the Services.
+            <LegalStrong>Local preference storage.</LegalStrong> We store essential
+            preferences such as cookie-consent choices in your browser&apos;s
+            local storage. We do not currently load third-party analytics or
+            advertising pixels on the marketing site.
           </LegalLi>
         </LegalUl>
         <LegalP>
@@ -259,7 +259,7 @@ export const privacySections: LegalSection[] = [
             administrators, cloud computing services, hosting providers, payment
             processors, advertising service providers, support and customer
             service providers, security and fraud prevention service providers,
-            analytics providers, and audio transcription providers
+            our AI / audio transcription providers (OpenAI) and infrastructure providers
           </LegalLi>
           <LegalLi>To support our audit, compliance, and corporate governance functions</LegalLi>
           <LegalLi>
@@ -410,8 +410,8 @@ export const privacySections: LegalSection[] = [
           features, products, events, or other opportunities. If you wish to stop
           receiving these communications or to opt out of use of your information
           for these purposes, please follow the opt-out instructions, such as
-          clicking &ldquo;Unsubscribe&rdquo; in those communications. You may
-          also change your marketing email preferences via your account settings.
+          clicking &ldquo;Unsubscribe&rdquo; in those communications, or email{" "}
+          {LEGAL.contact.support}.
         </LegalP>
       </>
     ),
@@ -439,18 +439,19 @@ export const privacySections: LegalSection[] = [
     ),
   },
   {
-    id: "children-under-16",
-    title: "Children Under 16",
+    id: "children-under-18",
+    title: "Children Under 18",
     content: (
       <>
         <LegalP>
-          The Services are not directed to individuals who are under age of
-          sixteen (16) and we do not solicit nor knowingly collect Personal
-          Information from children under the age of sixteen (16).
+          The Services are not directed to individuals under the age of
+          eighteen (18). We do not knowingly collect Personal Information from
+          children under eighteen (18). You must be at least 18 to create an
+          account.
         </LegalP>
         <LegalP>
           If you believe that we have unknowingly collected any Personal
-          Information from someone under the age of sixteen (16), please contact us
+          Information from someone under the age of eighteen (18), please contact us
           immediately at {LEGAL.contact.privacy} and the information will be
           deleted.
         </LegalP>
@@ -481,20 +482,20 @@ export const privacySections: LegalSection[] = [
           Nevada Revised Statutes Chapter 603A.
         </LegalP>
 
-        <LegalH3>A Note to Users Outside the United States</LegalH3>
+        <LegalH3>International Transfers</LegalH3>
         <LegalP>
-          Replii is based in the United States. The Services are controlled and
-          operated by us from the United States and are not intended to subject us
-          to the laws or jurisdiction of any state, country or territory other
-          than that of the laws of the country(ies) where the Services are
-          controlled. Your Personal Information may be stored and processed in any
-          country where we have facilities or in which we engage service
-          providers, and by using the Services you consent to the transfer of
-          information to countries outside of your country of residence, including
-          the United States.
+          Replii is operated from the United Kingdom. The Services are controlled
+          and operated by us primarily under the laws of England and Wales. Your
+          Personal Information may be stored and processed in the United Kingdom,
+          the European Economic Area, the United States, or other countries where
+          we or our subprocessors (such as Supabase, OpenAI, Stripe, Google, and
+          Vercel) have facilities. Where we transfer Personal Information outside
+          the UK/EEA, we rely on appropriate safeguards such as adequacy
+          decisions, Standard Contractual Clauses, or the UK International Data
+          Transfer Agreement / Addendum, as applicable.
         </LegalP>
 
-        <LegalH3>A Note to European Residents</LegalH3>
+        <LegalH3>A Note to UK and European Residents</LegalH3>
         <LegalP>We typically will process your information pursuant to the following legal bases:</LegalP>
         <LegalOl>
           <LegalLi>With your consent</LegalLi>
@@ -506,12 +507,13 @@ export const privacySections: LegalSection[] = [
           a legal obligation to which we are subject.
         </LegalP>
         <LegalP>
-          <LegalStrong>Your Rights.</LegalStrong> The laws of certain
-          jurisdictions may provide data subjects with various rights in connection
-          with the processing of Personal Information, including the right to
-          withdraw consent, access, correct, erase, restrict processing, export
-          data, object to processing, and lodge a complaint with a data protection
-          authority. To exercise these rights, contact us at {LEGAL.contact.privacy}.
+          <LegalStrong>Your Rights.</LegalStrong> UK GDPR and EU GDPR provide data
+          subjects with rights including access, correction, erasure, restriction,
+          portability, objection, and the right to lodge a complaint with a
+          supervisory authority (in the UK, the Information Commissioner&apos;s
+          Office at{" "}
+          <LegalLink href="https://ico.org.uk">https://ico.org.uk</LegalLink>
+          ). To exercise these rights, contact us at {LEGAL.contact.privacy}.
         </LegalP>
       </>
     ),

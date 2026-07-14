@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import {
   DEFAULT_OBJECTIONS,
   DEFAULT_PRODUCT,
@@ -11,7 +10,8 @@ import {
   formatRecentTranscript,
 } from "@/lib/openai-config";
 import type { RepliiSuggestion, TranscriptLine } from "@/types/replii";
-import { enforceAiRateLimit } from "@/lib/ai-route-guard";
+import { requireAiAuth, optionsResponse } from "@/lib/ai-route-guard";
+import { jsonWithCors } from "@/lib/api-cors";
 
 function computeTalkRatio(transcript: TranscriptLine[]): number {
   const you = transcript.filter((t) => t.speaker === "You").length;
@@ -19,9 +19,13 @@ function computeTalkRatio(transcript: TranscriptLine[]): number {
   return Math.round((you / total) * 100);
 }
 
+export function OPTIONS(request: Request) {
+  return optionsResponse(request);
+}
+
 export async function POST(request: Request) {
-  const limited = enforceAiRateLimit(request, "ai-suggest", 40);
-  if (limited) return limited;
+  const auth = await requireAiAuth(request, "ai-suggest", 60);
+  if (!auth.ok) return auth.response;
 
   try {
     const body = (await request.json()) as {
@@ -34,7 +38,11 @@ export async function POST(request: Request) {
 
     const prospectText = body.prospectText?.trim();
     if (!prospectText) {
-      return NextResponse.json({ error: "prospectText is required" }, { status: 400 });
+      return jsonWithCors(
+        request,
+        { error: "prospectText is required" },
+        { status: 400 },
+      );
     }
 
     const transcript = body.transcript ?? [];
@@ -64,18 +72,25 @@ export async function POST(request: Request) {
 
     const raw = completion.choices[0]?.message?.content?.trim();
     if (!raw) {
-      return NextResponse.json({ error: "Empty model response" }, { status: 502 });
+      return jsonWithCors(request, { error: "Empty model response" }, { status: 502 });
     }
 
     const parsed = JSON.parse(raw) as Partial<RepliiSuggestion>;
     if (!parsed.suggestion?.trim()) {
-      return NextResponse.json({ error: "Invalid suggestion payload" }, { status: 502 });
+      return jsonWithCors(
+        request,
+        { error: "Invalid suggestion payload" },
+        { status: 502 },
+      );
     }
 
     const result: RepliiSuggestion = {
       suggestion: parsed.suggestion.trim(),
       health: Math.max(0, Math.min(100, parsed.health ?? 50)),
-      talkRatio: Math.max(0, Math.min(100, parsed.talkRatio ?? computeTalkRatio(transcript))),
+      talkRatio: Math.max(
+        0,
+        Math.min(100, parsed.talkRatio ?? computeTalkRatio(transcript)),
+      ),
       missing: {
         budget: parsed.missing?.budget ?? false,
         decisionMaker: parsed.missing?.decisionMaker ?? false,
@@ -84,10 +99,10 @@ export async function POST(request: Request) {
       },
     };
 
-    return NextResponse.json(result);
+    return jsonWithCors(request, result);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Suggest failed";
     const status = message.includes("OPENAI_API_KEY") ? 503 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return jsonWithCors(request, { error: message }, { status });
   }
 }

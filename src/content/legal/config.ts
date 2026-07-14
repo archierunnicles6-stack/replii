@@ -8,7 +8,7 @@ export const LEGAL = {
     "Replii is operated by its founder as a sole trader. Replii is not a limited company (Ltd), partnership, or corporation.",
   website: "https://replii.ai",
   effectiveDate: "June 18, 2026",
-  lastUpdated: "June 18, 2026",
+  lastUpdated: "July 14, 2026",
   termsVersion: TERMS_VERSION,
   aiDisclaimerShort:
     "AI can make mistakes. Always review suggestions before you use or repeat them.",

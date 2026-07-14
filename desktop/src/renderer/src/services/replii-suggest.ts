@@ -3,13 +3,7 @@ import {
   DEFAULT_PRODUCT,
   suggestSystemPrompt,
 } from "../lib/prompts";
-import { OPENAI_LIMITS, OPENAI_MODELS } from "../lib/openai-config";
-import {
-  formatScreenContextBlock,
-  getScreenContext,
-} from "./screen-context";
-import { getOpenAIKey } from "./whisper";
-import { isDirectQuestion } from "./transcript";
+import { formatScreenContextBlock } from "./screen-context";
 
 export interface RepliiSuggestion {
   suggestion: string;
@@ -198,80 +192,39 @@ export async function getRepliiSuggestion(
     signal?: AbortSignal;
   } = {},
 ): Promise<RepliiSuggestion | null> {
-  const apiKey = await getOpenAIKey();
-  if (!apiKey) {
-    console.error("[replii] OpenAI API key is missing — cannot fetch suggestions.");
-    return null;
-  }
-
-  const product = options.product ?? DEFAULT_PRODUCT;
-  const objections = options.objections ?? DEFAULT_OBJECTIONS;
-  const screenContent =
-    options.screenContent ?? (await getScreenContext());
-
   try {
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
+    const { apiPostJson } = await import("../lib/api-client");
+    const data = await apiPostJson<RepliiSuggestion>("/api/suggest", {
+      prospectText,
+      transcript,
+      product: options.product ?? DEFAULT_PRODUCT,
+      objections: options.objections ?? DEFAULT_OBJECTIONS,
+      coachingContext: options.coachingContext,
+    }, options.signal);
+
+    if (!data.suggestion?.trim()) return null;
+    return {
+      suggestion: data.suggestion.trim(),
+      health: data.health ?? estimateDealHealth(transcript),
+      talkRatio: data.talkRatio ?? computeTalkRatio(transcript),
+      missing: data.missing ?? {
+        budget: false,
+        decisionMaker: false,
+        timeline: false,
+        nextStep: false,
       },
-      signal: options.signal,
-      body: JSON.stringify({
-        model: OPENAI_MODELS.chat,
-        max_tokens: OPENAI_LIMITS.suggestStreamMaxTokens,
-        temperature: 0.4,
-        response_format: { type: "json_object" },
-        messages: [
-          {
-            role: "system",
-            content: buildSystemPrompt(product, objections, options.coachingContext),
-          },
-          {
-            role: "user",
-            content: buildPipelineUserPrompt(
-              prospectText,
-              transcript,
-              screenContent,
-              options.micOnly,
-            ),
-          },
-        ],
-      }),
-    });
-
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      console.error("[replii] Suggest API failed:", res.status, detail);
-      return null;
-    }
-
-    const data = await res.json();
-    const raw = data.choices?.[0]?.message?.content?.trim();
-    if (!raw) {
-      console.error("[replii] Suggest API returned empty content.");
-      return null;
-    }
-
-    const parsed = parseSuggestionJson(raw);
-    if (!parsed) {
-      console.error("[replii] Suggest API returned invalid JSON:", raw);
-      return null;
-    }
-
-    if (!parsed.talkRatio) {
-      parsed.talkRatio = computeTalkRatio(transcript);
-    }
-
-    return parsed;
+    };
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") throw err;
-    console.error("[replii] Suggest API error:", err);
+    console.error(
+      "[replii] Suggest API error:",
+      err instanceof Error ? err.message : "failed",
+    );
     return null;
   }
 }
 
-/** Streaming GPT-4o suggestion for live overlay display. */
+/** Live overlay suggestions via authenticated server API (no client OpenAI key). */
 export async function streamRepliiSuggestion(
   prospectText: string,
   transcript: SuggestTranscriptLine[],
@@ -287,103 +240,18 @@ export async function streamRepliiSuggestion(
     signal?: AbortSignal;
   } = {},
 ): Promise<RepliiSuggestion | null> {
-  const apiKey = await getOpenAIKey();
-  if (!apiKey) {
-    console.error("[replii] OpenAI API key is missing — cannot fetch suggestions.");
-    return null;
+  const result = await getRepliiSuggestion(prospectText, transcript, {
+    product: options.product,
+    objections: options.objections,
+    coachingContext: options.coachingContext,
+    micOnly: options.micOnly,
+    signal: options.signal,
+  });
+
+  if (result?.suggestion) {
+    options.onChunk?.(result.suggestion);
   }
-
-  const product = options.product ?? DEFAULT_PRODUCT;
-  const objections = options.objections ?? DEFAULT_OBJECTIONS;
-  const fast = options.fast ?? false;
-  const isQuestion = options.isQuestion ?? isDirectQuestion(prospectText);
-  const screenContent = fast
-    ? ""
-    : (options.screenContent ?? (await getScreenContext()));
-
-  const system = buildStreamSystemPrompt(
-    product,
-    objections,
-    options.coachingContext,
-    fast,
-    isQuestion,
-  );
-
-  const userContent = isQuestion
-    ? `QUESTION: "${prospectText}"\n\nGive the exact answer the rep should say right now. One short sentence they can read verbatim.`
-    : fast
-      ? `They just said: "${prospectText}"\n\nWhat should the rep say next?`
-      : buildPipelineUserPrompt(prospectText, transcript, screenContent, options.micOnly);
-
-  try {
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      signal: options.signal,
-      body: JSON.stringify({
-        model: OPENAI_MODELS.chat,
-        max_tokens: fast
-          ? OPENAI_LIMITS.suggestMaxTokens
-          : OPENAI_LIMITS.suggestStreamMaxTokens,
-        temperature: fast ? 0.25 : 0.35,
-        stream: true,
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: userContent },
-        ],
-      }),
-    });
-
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      console.error("[replii] Stream suggest failed:", res.status, detail);
-      return null;
-    }
-
-    if (!res.body) return null;
-
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let full = "";
-    let buffer = "";
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? "";
-      for (const line of lines) {
-        const chunk = parseStreamChunk(line);
-        if (chunk) {
-          full += chunk;
-          options.onChunk?.(full.trim());
-        }
-      }
-    }
-
-    const suggestion = full.trim();
-    if (!suggestion) return null;
-
-    return {
-      suggestion,
-      health: estimateDealHealth(transcript),
-      talkRatio: computeTalkRatio(transcript),
-      missing: {
-        budget: false,
-        decisionMaker: false,
-        timeline: false,
-        nextStep: false,
-      },
-    };
-  } catch (err) {
-    if (err instanceof DOMException && err.name === "AbortError") throw err;
-    console.error("[replii] Stream suggest error:", err);
-    return null;
-  }
+  return result;
 }
 
 export { formatRecentTranscript, formatTranscriptWindow, computeTalkRatio };

@@ -63,7 +63,7 @@ Copy `.env.example` → `.env` at the repo root and `desktop/.env.example` → `
 
 Required for production:
 
-- **OpenAI** — `OPENAI_API_KEY` (site) and `VITE_OPENAI_API_KEY` (desktop, baked in at build time)
+- **OpenAI** — `OPENAI_API_KEY` on the Next.js/Vercel server only (never in the desktop client)
 - **Supabase** — URL, anon key, service role; run `supabase db push`
 - **Stripe** — live secret key, webhook secret, and price IDs on Vercel
 - **Google OAuth** — see comments in `.env.example`
@@ -88,13 +88,13 @@ Configure these in **Settings → Secrets and variables → Actions** before tag
 
 | Secret | Purpose |
 |--------|---------|
-| `VITE_OPENAI_API_KEY` | Baked into desktop builds |
 | `VITE_SUPABASE_URL` | Auth |
 | `VITE_SUPABASE_ANON_KEY` | Auth |
 | `VITE_GOOGLE_CLIENT_ID` | Google sign-in |
-| `VITE_API_BASE_URL` | Billing API (default: `https://replii-lac.vercel.app`) |
+| `VITE_API_BASE_URL` | Billing + AI API (default: `https://replii-lac.vercel.app`) |
 | `VITE_LEGAL_BASE_URL` | Legal pages (default: `https://replii.ai`) |
-| `VITE_ADMIN_EMAIL` | Optional admin panel access |
+
+OpenAI, Stripe, and `ADMIN_EMAIL` stay on Vercel — desktop never ships secret API keys.
 
 ### Launch checklist
 

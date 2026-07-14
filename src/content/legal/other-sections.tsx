@@ -146,9 +146,9 @@ export const cookieSections: LegalSection[] = [
       <>
         <LegalP>
           Cookies are small text files stored on your device. We also use similar
-          technologies such as local storage, session storage, and pixels. This
-          Cookie Policy explains how {LEGAL.legalEntity} uses these technologies
-          on {LEGAL.website} and related web properties.
+          technologies such as local storage. This Cookie Policy explains how{" "}
+          {LEGAL.legalEntity} uses these technologies on {LEGAL.website} and
+          related web properties.
         </LegalP>
       </>
     ),
@@ -164,18 +164,21 @@ export const cookieSections: LegalSection[] = [
           if you want to use the site.
         </LegalP>
         <LegalP>
-          <LegalStrong>Functional.</LegalStrong> Remember preferences such as
-          language or region.
+          <LegalStrong>Functional (optional).</LegalStrong> Remember non-essential
+          preferences if enabled. Currently unused beyond storing your consent
+          choice.
         </LegalP>
         <LegalP>
-          <LegalStrong>Analytics.</LegalStrong> Help us understand how visitors
-          use our website so we can improve it. We use these only with
-          appropriate consent where required.
+          <LegalStrong>Analytics / marketing (optional).</LegalStrong> Reserved for
+          future use. We do not currently set analytics or marketing cookies or
+          load advertising pixels. If we add them later, we will update this
+          policy and only enable them with your consent where required.
         </LegalP>
         <LegalP>
-          <LegalStrong>Marketing.</LegalStrong> May be used to measure campaign
-          performance. We do not use invasive cross-site tracking without
-          consent.
+          <LegalStrong>Cookie inventory (current).</LegalStrong>{" "}
+          <code>replii-cookie-consent</code> (local storage) — stores your consent
+          preferences; category: strictly necessary / preference; duration until
+          you clear site data or update preferences.
         </LegalP>
       </>
     ),

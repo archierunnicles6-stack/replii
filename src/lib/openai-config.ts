@@ -8,6 +8,9 @@ export const OPENAI_LIMITS = {
   suggestMaxTokens: 160,
   followUpMaxTokens: 160,
   recapMaxTokens: 300,
+  assistMaxTokens: 100,
+  assistRecapMaxTokens: 280,
+  summaryMaxTokens: 600,
   transcriptLines: 6,
   transcriptChars: 12_000,
 } as const;

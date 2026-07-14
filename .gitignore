@@ -42,6 +42,14 @@ yarn-error.log*
 !.env.example
 desktop/.release-secrets.local
 
+# signing / credentials
+*.p12
+*.pfx
+*.jks
+*.keystore
+*credentials*.json
+google-services.json
+
 # supabase cli temp
 /supabase/.temp
 

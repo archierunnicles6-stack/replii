@@ -77,7 +77,12 @@ export async function completeOAuthCallback(url: string): Promise<OAuthCallbackR
     }
 
     const u = toAppUser(data.user);
-    useAppStore.getState().login(u.email, u.name, u.id, u.avatar, false);
+    const oauthLooksNew = data.user.created_at === data.user.last_sign_in_at;
+    const isNew = oauthLooksNew && !hasLocalAccountProfile(u.id);
+    if (isNew) {
+      await recordTermsAcceptance(u.id);
+    }
+    useAppStore.getState().login(u.email, u.name, u.id, u.avatar, isNew);
     if (u.id) {
       try {
         const { syncAccountData } = await import("../services/account-sync");

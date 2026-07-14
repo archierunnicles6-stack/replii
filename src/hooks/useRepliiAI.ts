@@ -3,6 +3,47 @@
 import { useCallback, useRef, useState } from "react";
 import type { RepliiSuggestion, RecapResponse, TranscriptLine } from "@/types/replii";
 
+/** Local demo responses — marketing site does not call OpenAI (no key exposure / no transcript upload). */
+function demoSuggestion(prospectText: string): RepliiSuggestion {
+  const lower = prospectText.toLowerCase();
+  let suggestion =
+    "That makes sense — what's the biggest risk if this stays unresolved for another quarter?";
+  if (lower.includes("price") || lower.includes("expensive") || lower.includes("budget")) {
+    suggestion =
+      "Totally fair on budget — if we could prove a clear ROI in 30 days, would that change the conversation?";
+  } else if (lower.includes("team") || lower.includes("check")) {
+    suggestion =
+      "Happy to loop them in — who else needs to be comfortable before you decide?";
+  } else if (lower.includes("already") || lower.includes("using")) {
+    suggestion =
+      "Got it — what's working today, and where does the current setup still fall short?";
+  }
+
+  return {
+    suggestion,
+    health: 72,
+    talkRatio: 45,
+    missing: {
+      budget: true,
+      decisionMaker: true,
+      timeline: false,
+      nextStep: true,
+    },
+  };
+}
+
+function demoRecap(transcript: TranscriptLine[]): RecapResponse {
+  return {
+    bullets: [
+      "Discussed current sales challenges and evaluation criteria",
+      "Prospect flagged budget and internal alignment as next hurdles",
+      "Agreed a concise follow-up would help the internal conversation",
+    ],
+    email: `Hi there,\n\nThanks for the conversation. Based on what we covered (${transcript.length} exchanges in this demo), I'll send a short summary and suggested next step.\n\nBest,\nReplii`,
+    score: 70,
+  };
+}
+
 export function useRepliiAI() {
   const [suggestion, setSuggestion] = useState<RepliiSuggestion | null>(null);
   const [followUps, setFollowUps] = useState<string[]>([]);
@@ -14,35 +55,18 @@ export function useRepliiAI() {
   const abortRef = useRef<AbortController | null>(null);
 
   const fetchSuggestion = useCallback(
-    async (prospectText: string, transcript: TranscriptLine[]) => {
+    async (prospectText: string, _transcript: TranscriptLine[]) => {
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
-
       setLoading(true);
       setError(null);
-
       try {
-        const res = await fetch("/api/suggest", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({ prospectText, transcript }),
-        });
-
-        if (!res.ok) {
-          const detail = (await res.json().catch(() => ({}))) as { error?: string };
-          throw new Error(detail.error ?? `Suggest failed (${res.status})`);
-        }
-
-        const data = (await res.json()) as RepliiSuggestion;
+        await new Promise((r) => setTimeout(r, 350));
+        if (controller.signal.aborted) return null;
+        const data = demoSuggestion(prospectText);
         setSuggestion(data);
         return data;
-      } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") return null;
-        const message = err instanceof Error ? err.message : "Suggest failed";
-        setError(message);
-        return null;
       } finally {
         setLoading(false);
       }
@@ -50,26 +74,18 @@ export function useRepliiAI() {
     [],
   );
 
-  const fetchFollowUps = useCallback(async (transcript: TranscriptLine[]) => {
+  const fetchFollowUps = useCallback(async (_transcript: TranscriptLine[]) => {
     setFollowUpLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/followups", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ transcript }),
-      });
-      if (!res.ok) {
-        const detail = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(detail.error ?? `Follow-ups failed (${res.status})`);
-      }
-      const data = (await res.json()) as { questions?: string[] };
-      setFollowUps(data.questions ?? []);
-      return data.questions ?? [];
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Follow-ups failed";
-      setError(message);
-      return [];
+      await new Promise((r) => setTimeout(r, 250));
+      const questions = [
+        "What does success look like in the next 90 days?",
+        "Who else needs to weigh in before a decision?",
+        "What's the cost of leaving this unresolved?",
+      ];
+      setFollowUps(questions);
+      return questions;
     } finally {
       setFollowUpLoading(false);
     }
@@ -79,22 +95,10 @@ export function useRepliiAI() {
     setRecapLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/recap", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ transcript }),
-      });
-      if (!res.ok) {
-        const detail = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(detail.error ?? `Recap failed (${res.status})`);
-      }
-      const data = (await res.json()) as RecapResponse;
+      await new Promise((r) => setTimeout(r, 300));
+      const data = demoRecap(transcript);
       setRecap(data);
       return data;
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Recap failed";
-      setError(message);
-      return null;
     } finally {
       setRecapLoading(false);
     }

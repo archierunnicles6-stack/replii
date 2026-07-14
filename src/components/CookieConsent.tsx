@@ -27,17 +27,17 @@ const preferenceOptions: {
   {
     key: "functional",
     title: "Functional",
-    description: "Remember preferences such as language or region.",
+    description: "Remember non-essential preferences (currently unused beyond consent storage).",
   },
   {
     key: "analytics",
     title: "Analytics",
-    description: "Help us understand how visitors use our website.",
+    description: "Reserved for future use — we do not load analytics scripts today.",
   },
   {
     key: "marketing",
     title: "Marketing",
-    description: "Measure campaign performance and improve relevance.",
+    description: "Reserved for future use — we do not load marketing pixels today.",
   },
 ];
 
@@ -199,8 +199,8 @@ export function CookieConsent() {
           <div className="flex gap-3">
             <InfoIcon />
             <p className="text-[14px] leading-relaxed text-[#1a1f2c]">
-              We use cookies to improve your experience and for marketing. Read
-              our{" "}
+              We use essential cookies and local storage to run the site and
+              remember your preferences. Read our{" "}
               <Link
                 href={LEGAL_ROUTES.cookies}
                 className="underline underline-offset-2 hover:text-[#0a0a0a]"

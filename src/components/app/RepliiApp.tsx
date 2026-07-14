@@ -177,7 +177,7 @@ export function RepliiApp() {
               <RepliiLogo variant="wordmark" tone="light" className="h-7 w-auto" />
             </Link>
             <span className="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs text-white/50 backdrop-blur-sm">
-              Real mic · tab audio · GPT
+              Simulated demo
             </span>
           </header>
 
@@ -191,28 +191,20 @@ export function RepliiApp() {
                 Replii sales co-pilot
               </h1>
               <p className="mt-3 text-center text-[14px] leading-relaxed text-white/55">
-                Use your mic plus share your Zoom or Meet tab — Replii transcribes the prospect and
-                tells you exactly what to say.
+                Preview how Replii suggests what to say on a simulated sales call.
+                Download the desktop app for live mic coaching with your real meetings.
               </p>
 
               <button
                 type="button"
-                onClick={() => startSession("live")}
+                onClick={() => startSession("demo")}
                 className="mt-8 w-full rounded-full bg-white py-3 text-[15px] font-medium text-zinc-900 transition hover:bg-zinc-100"
               >
-                Start live session
-              </button>
-
-              <button
-                type="button"
-                onClick={() => startSession("demo")}
-                className="mt-3 w-full rounded-full border border-white/20 py-3 text-[15px] font-medium text-white/80 transition hover:bg-white/10"
-              >
-                Try demo call (no mic)
+                Try demo call (simulated)
               </button>
 
               <p className="mt-6 text-center text-[12px] text-white/40">
-                Native desktop app →{" "}
+                Live mic + AI coaching is in the desktop app →{" "}
                 <Link href="/download" className="text-replii-300 hover:text-replii-200">
                   Download {filename}
                 </Link>

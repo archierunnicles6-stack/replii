@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { DEFAULT_PRODUCT, followUpSystemPrompt } from "@/lib/prompts";
 import { getOpenAIClient } from "@/lib/openai";
 import {
@@ -7,11 +6,16 @@ import {
   truncateTranscriptForPrompt,
 } from "@/lib/openai-config";
 import type { TranscriptLine } from "@/types/replii";
-import { enforceAiRateLimit } from "@/lib/ai-route-guard";
+import { requireAiAuth, optionsResponse } from "@/lib/ai-route-guard";
+import { jsonWithCors } from "@/lib/api-cors";
+
+export function OPTIONS(request: Request) {
+  return optionsResponse(request);
+}
 
 export async function POST(request: Request) {
-  const limited = enforceAiRateLimit(request, "ai-followups", 20);
-  if (limited) return limited;
+  const auth = await requireAiAuth(request, "ai-followups", 20);
+  if (!auth.ok) return auth.response;
 
   try {
     const body = (await request.json()) as {
@@ -40,16 +44,16 @@ export async function POST(request: Request) {
 
     const raw = completion.choices[0]?.message?.content?.trim();
     if (!raw) {
-      return NextResponse.json({ error: "Empty model response" }, { status: 502 });
+      return jsonWithCors(request, { error: "Empty model response" }, { status: 502 });
     }
 
     const parsed = JSON.parse(raw) as { questions?: string[] };
     const questions = (parsed.questions ?? []).filter(Boolean).slice(0, 3);
 
-    return NextResponse.json({ questions });
+    return jsonWithCors(request, { questions });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Follow-ups failed";
     const status = message.includes("OPENAI_API_KEY") ? 503 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return jsonWithCors(request, { error: message }, { status });
   }
 }

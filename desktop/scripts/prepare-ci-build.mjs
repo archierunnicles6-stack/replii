@@ -11,8 +11,7 @@ const writeCiEnv = path.join(__dirname, "write-ci-env.mjs");
 
 function hasPackagingSecrets() {
   return Boolean(
-    process.env.VITE_OPENAI_API_KEY?.trim() &&
-      process.env.VITE_SUPABASE_URL?.trim() &&
+    process.env.VITE_SUPABASE_URL?.trim() &&
       process.env.VITE_SUPABASE_ANON_KEY?.trim(),
   );
 }

@@ -7,14 +7,13 @@ const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repo = "archierunnicles6-stack/replii";
 const envPath = path.join(repoRoot, "desktop", ".env");
 
+/** Public desktop/client secrets only — never sync OpenAI or service-role keys. */
 const SECRETS = [
-  "VITE_OPENAI_API_KEY",
   "VITE_SUPABASE_URL",
   "VITE_SUPABASE_ANON_KEY",
   "VITE_GOOGLE_CLIENT_ID",
   "VITE_API_BASE_URL",
   "VITE_LEGAL_BASE_URL",
-  "VITE_ADMIN_EMAIL",
 ];
 
 function parseEnv(contents) {
@@ -65,3 +64,6 @@ for (const key of SECRETS) {
 }
 
 console.log(`[secrets] Done (${set} set, ${skipped} skipped).`);
+console.log(
+  "[secrets] Note: OPENAI_API_KEY / Stripe / ADMIN_EMAIL belong on Vercel — not GitHub desktop packaging secrets.",
+);

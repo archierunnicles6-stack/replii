@@ -215,10 +215,13 @@ export const termsSections: LegalSection[] = [
           applicable taxes.
         </LegalP>
         <LegalP>
-          Except where required by law, all fees are non-refundable. Downgrades
-          and cancellations take effect at the end of the current billing period
-          unless stated otherwise. Free trials, if offered, convert to paid plans
-          unless canceled before the trial ends.
+          Paid Pro subscriptions include a 14-day money-back guarantee from the
+          date of first purchase. Contact {LEGAL.contact.support} within that
+          period and we will refund the charge. After the guarantee window,
+          fees are non-refundable except where required by law. Downgrades and
+          cancellations take effect at the end of the current billing period
+          unless stated otherwise. Free trials, if offered, convert to paid
+          plans unless canceled before the trial ends.
         </LegalP>
         <LegalP>
           We may change pricing upon reasonable notice. Continued use after a

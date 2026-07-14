@@ -5,14 +5,13 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const envPath = path.join(__dirname, "..", ".env");
 
+/** Public client config only — never bake OpenAI / Stripe / service-role secrets. */
 const KEYS = [
-  "VITE_OPENAI_API_KEY",
   "VITE_SUPABASE_URL",
   "VITE_SUPABASE_ANON_KEY",
   "VITE_LEGAL_BASE_URL",
   "VITE_API_BASE_URL",
   "VITE_GOOGLE_CLIENT_ID",
-  "VITE_ADMIN_EMAIL",
 ];
 
 const DEFAULTS = {
@@ -22,13 +21,12 @@ const DEFAULTS = {
     "821453006387-snrakrrq6n17m5pde2nfshmnf8nanmc6.apps.googleusercontent.com",
 };
 
-const REQUIRED = [
-  "VITE_OPENAI_API_KEY",
-  "VITE_SUPABASE_URL",
-  "VITE_SUPABASE_ANON_KEY",
-];
+const REQUIRED = ["VITE_SUPABASE_URL", "VITE_SUPABASE_ANON_KEY"];
 
-const lines = ["# Generated for CI / release packaging — do not commit secrets manually."];
+const lines = [
+  "# Generated for CI / release packaging — public client config only.",
+  "# OpenAI runs server-side via VITE_API_BASE_URL. Never put secret keys here.",
+];
 const missing = [];
 
 for (const key of KEYS) {
@@ -51,4 +49,4 @@ if (missing.length > 0) {
 }
 
 writeFileSync(envPath, `${lines.join("\n")}\n`, "utf8");
-console.log(`[replii] Wrote ${envPath} for packaging (${KEYS.length} keys).`);
+console.log(`[replii] Wrote ${envPath} for packaging (${KEYS.length} public keys).`);

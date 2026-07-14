@@ -4,10 +4,16 @@ const ALLOWED_ORIGIN =
 export function corsHeaders(request: Request): Headers {
   const headers = new Headers();
   const origin = request.headers.get("origin");
-  headers.set(
-    "Access-Control-Allow-Origin",
-    origin && ALLOWED_ORIGIN.test(origin) ? origin : "*",
-  );
+  // Electron file:// / null origin and same-origin server calls send no Origin.
+  if (!origin || origin === "null") {
+    headers.set("Access-Control-Allow-Origin", "https://replii.ai");
+  } else if (ALLOWED_ORIGIN.test(origin)) {
+    headers.set("Access-Control-Allow-Origin", origin);
+  } else {
+    // Do not reflect unknown origins (no "*").
+    headers.set("Access-Control-Allow-Origin", "https://replii.ai");
+  }
+  headers.set("Vary", "Origin");
   headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
   headers.set("Access-Control-Max-Age", "86400");
@@ -27,4 +33,11 @@ export function jsonWithCors(
 
 export function optionsResponse(request: Request): Response {
   return new Response(null, { status: 204, headers: corsHeaders(request) });
+}
+
+/** True when Origin is missing (Electron) or on the allowlist. */
+export function isAllowedCorsOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin || origin === "null") return true;
+  return ALLOWED_ORIGIN.test(origin);
 }
