@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import { getOpenAIClient } from "@/lib/openai";
 import { OPENAI_MODELS } from "@/lib/openai-config";
+import { enforceAiRateLimit } from "@/lib/ai-route-guard";
 
 export async function POST(request: Request) {
+  const limited = enforceAiRateLimit(request, "ai-transcribe", 30);
+  if (limited) return limited;
+
   try {
     const formData = await request.formData();
     const file = formData.get("file");

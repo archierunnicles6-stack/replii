@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   getSupabase,
   toAppUser,
@@ -12,7 +12,6 @@ import {
   termsAcceptanceMetadata,
 } from "../../lib/legal-acceptance";
 import { getOnboardingFunnelRoute } from "../../lib/onboarding-flow";
-import { hasLocalAccountProfile } from "../../services/account-sync";
 import { useAppStore } from "../../store/useAppStore";
 import { BackButton, PillButton } from "../../components/ui";
 import { TermsAgreement } from "../../components/auth/TermsAgreement";
@@ -22,6 +21,7 @@ type Mode = "signin" | "signup";
 
 export function AuthPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const login = useAppStore((s) => s.login);
   const welcomeComplete = useAppStore((s) => s.welcomeComplete);
   const [mode, setMode] = useState<Mode>("signin");
@@ -38,6 +38,14 @@ export function AuthPage() {
     void window.replii?.setDashboardLayout?.("onboarding");
     if (!welcomeComplete) navigate("/welcome", { replace: true });
   }, [welcomeComplete, navigate]);
+
+  useEffect(() => {
+    const oauthError = (location.state as { oauthError?: string } | null)?.oauthError;
+    if (oauthError) {
+      setError(oauthError);
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.state, location.pathname, navigate]);
 
   const afterAuth = useCallback(
     async (
@@ -68,71 +76,6 @@ export function AuthPage() {
     },
     [login, navigate],
   );
-
-  const handleOAuthCallback = useCallback(
-    async (url: string) => {
-      const supabase = getSupabase();
-      if (!supabase) return;
-
-      setError(null);
-      setLoading(true);
-      try {
-        const parsed = new URL(url);
-        const oauthError = parsed.searchParams.get("error_description") ?? parsed.searchParams.get("error");
-        if (oauthError) {
-          setError(decodeURIComponent(oauthError.replace(/\+/g, " ")));
-          return;
-        }
-        const code = parsed.searchParams.get("code");
-        if (code) {
-          const { data, error } =
-            await supabase.auth.exchangeCodeForSession(code);
-          if (error || !data.user) {
-            setError("OAuth callback failed");
-            return;
-          }
-          const u = toAppUser(data.user);
-          const oauthLooksNew =
-            data.user.created_at === data.user.last_sign_in_at;
-          const isNew = oauthLooksNew && !hasLocalAccountProfile(u.id);
-          if (isNew) {
-            await recordTermsAcceptance(u.id);
-          }
-          afterAuth(u.email, u.name, isNew, u.id, u.avatar);
-          return;
-        }
-
-        const hashParams = new URLSearchParams(url.split("#")[1] ?? "");
-        const accessToken = hashParams.get("access_token");
-        const refreshToken = hashParams.get("refresh_token");
-        if (!accessToken) {
-          setError("OAuth callback failed");
-          return;
-        }
-        const { data, error } = await supabase.auth.setSession({
-          access_token: accessToken,
-          refresh_token: refreshToken ?? "",
-        });
-        if (error || !data.user) {
-          setError("OAuth callback failed");
-          return;
-        }
-        const u = toAppUser(data.user);
-        afterAuth(u.email, u.name, false, u.id, u.avatar);
-      } catch (e) {
-        setError(e instanceof Error ? e.message : "OAuth callback failed");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [afterAuth],
-  );
-
-  useEffect(() => {
-    return window.replii?.onAuthCallback?.((url) => {
-      void handleOAuthCallback(url);
-    });
-  }, [handleOAuthCallback]);
 
   const requireTermsForSignup = () => {
     if (mode !== "signup") return true;

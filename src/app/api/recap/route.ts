@@ -7,8 +7,12 @@ import {
   truncateTranscriptForPrompt,
 } from "@/lib/openai-config";
 import type { TranscriptLine } from "@/types/replii";
+import { enforceAiRateLimit } from "@/lib/ai-route-guard";
 
 export async function POST(request: Request) {
+  const limited = enforceAiRateLimit(request, "ai-recap", 20);
+  if (limited) return limited;
+
   try {
     const body = (await request.json()) as { transcript?: TranscriptLine[] };
     const transcript = body.transcript ?? [];

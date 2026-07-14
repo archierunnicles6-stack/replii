@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 
-const DEFAULT_ADMIN_EMAIL = "aarunnicles@gmail.com";
+const DEFAULT_ADMIN_EMAIL = "";
 
 export function getAdminEmail(): string {
   return (process.env.ADMIN_EMAIL ?? DEFAULT_ADMIN_EMAIL).trim().toLowerCase();

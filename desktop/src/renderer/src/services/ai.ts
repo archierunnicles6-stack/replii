@@ -297,6 +297,19 @@ export async function generateMeetingSummary(
   if (!apiKey || transcript.length === 0) {
     if (!apiKey) {
       console.error("[replii] OpenAI API key is missing — cannot generate summary.");
+      return {
+        title: "Live session",
+        company: "Meeting",
+        sections: [
+          {
+            heading: "Summary unavailable",
+            items: [
+              "Meeting saved, but the summary could not be generated because AI is not configured.",
+            ],
+          },
+        ],
+        nextSteps: [],
+      };
     }
     return mockMeetingSummary(transcript);
   }

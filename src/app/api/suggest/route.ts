@@ -11,6 +11,7 @@ import {
   formatRecentTranscript,
 } from "@/lib/openai-config";
 import type { RepliiSuggestion, TranscriptLine } from "@/types/replii";
+import { enforceAiRateLimit } from "@/lib/ai-route-guard";
 
 function computeTalkRatio(transcript: TranscriptLine[]): number {
   const you = transcript.filter((t) => t.speaker === "You").length;
@@ -19,6 +20,9 @@ function computeTalkRatio(transcript: TranscriptLine[]): number {
 }
 
 export async function POST(request: Request) {
+  const limited = enforceAiRateLimit(request, "ai-suggest", 40);
+  if (limited) return limited;
+
   try {
     const body = (await request.json()) as {
       prospectText?: string;

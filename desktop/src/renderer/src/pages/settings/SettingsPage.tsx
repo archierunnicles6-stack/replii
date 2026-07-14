@@ -61,7 +61,7 @@ export function SettingsPage() {
         />
         {!detectabilityUnlocked && (
           <p className="text-[12px] text-zinc-500">
-            The overlay is visible on screen share on your current plan.
+            Upgrade to Pro to hide the overlay from screen share.
           </p>
         )}
         <Toggle

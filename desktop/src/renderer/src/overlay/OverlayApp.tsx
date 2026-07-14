@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLiveTranscriptFeed } from "../hooks/useLiveTranscriptFeed";
 import { OVERLAY_PILL_THEME } from "../hooks/usePillBackdrop";
 import { useOverlayClickThrough } from "../hooks/useOverlayClickThrough";
+import { useFreeOverlayUsageTracker } from "../hooks/useFreeOverlayUsageTracker";
 import {
   askReplii,
   type QuickAction,
@@ -169,6 +170,21 @@ export function OverlayApp() {
   }, [activateListening]);
 
   useContentProtectionSync(true);
+
+  useFreeOverlayUsageTracker(phase === "active", () => {
+    void endRepliiSession({
+      duration: sessionStartRef.current
+        ? Math.floor((Date.now() - sessionStartRef.current) / 1000)
+        : 0,
+      transcript: linesRef.current,
+      activeMode,
+      suggestionUses: suggestionUsesRef.current,
+      suggestions: suggestionsRef.current,
+    }).then(() => {
+      // Free-limit users already past the onboarding paywall — open dashboard upgrade.
+      void window.replii?.focusDashboard?.("/");
+    });
+  });
 
   useEffect(() => {
     return window.replii?.onSessionStarted?.(() => void activateListening());

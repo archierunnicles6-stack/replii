@@ -12,6 +12,19 @@ import { syncPlanLimitsToMain, useAppStore } from "../store/useAppStore";
 
 const PAID: Plan[] = ["pro", "solo", "undetectable"];
 
+async function authHeaders(): Promise<HeadersInit> {
+  const { getSupabase } = await import("../lib/supabase");
+  const supabase = getSupabase();
+  const { data } = (await supabase?.auth.getSession()) ?? {
+    data: { session: null },
+  };
+  const token = data.session?.access_token;
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
+
 async function parseBillingJsonResponse(
   res: Response,
 ): Promise<{ data: { url?: string; error?: string }; error?: string }> {
@@ -60,7 +73,7 @@ export async function startStripeCheckout(
   try {
     res = await fetch(`${base}/api/stripe/checkout`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: await authHeaders(),
       body: JSON.stringify({
         plan,
         interval,
@@ -109,7 +122,7 @@ export async function openStripeBillingPortal(userId: string): Promise<PortalRes
   const base = await resolveApiBase();
   const res = await fetch(`${base}/api/stripe/portal`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: await authHeaders(),
     body: JSON.stringify({
       userId,
       returnUrl: billingPortalReturnWebUrl(base, "billing"),
@@ -175,7 +188,7 @@ async function syncPlanFromStripeApi(userId: string): Promise<Plan | null> {
   const base = await resolveApiBase();
   const res = await fetch(`${base}/api/stripe/sync`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: await authHeaders(),
     body: JSON.stringify({ userId }),
   });
 

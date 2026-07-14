@@ -26,22 +26,28 @@ export function UpcomingPage() {
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-[13px] font-semibold text-zinc-900">
-              {paid ? "Connect Google Calendar" : "Calendar notifications"}
+              {paid ? "Google Calendar (coming soon)" : "Calendar notifications"}
             </p>
             <p className="mt-1 text-[12px] text-zinc-500">
               {paid
-                ? "Auto-generate briefs for every upcoming sales call."
+                ? "Calendar sync is rolling out. Request early access and we’ll notify you when it’s ready."
                 : "Upgrade to Pro to link your calendar and get pre-call briefs."}
             </p>
           </div>
           <button
             type="button"
             onClick={() => {
-              if (!paid) onRequestUpgrade();
+              if (!paid) {
+                onRequestUpgrade();
+                return;
+              }
+              void window.replii?.openExternal?.(
+                "mailto:support@replii.ai?subject=Google%20Calendar%20access",
+              );
             }}
             className="shrink-0 rounded-full border border-zinc-200 px-4 py-2 text-[12px] font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
           >
-            {paid ? "Connect" : "Upgrade"}
+            {paid ? "Request access" : "Upgrade"}
           </button>
         </div>
       </div>

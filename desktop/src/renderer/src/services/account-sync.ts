@@ -32,7 +32,7 @@ type MeetingRow = {
   updated_at: string;
 };
 
-type AppStatePayload = Omit<AccountProfile, "meetings">;
+type AppStatePayload = Omit<AccountProfile, "meetings" | "plan">;
 
 function meetingToRow(userId: string, meeting: MeetingRecord): MeetingRow {
   return {
@@ -146,7 +146,7 @@ function mergeAppState(
     paywallComplete:
       local.paywallComplete || Boolean(remote.paywallComplete),
     onboardingStep: pick(local.onboardingStep, remote.onboardingStep),
-    plan: pick(local.plan, remote.plan),
+    plan: local.plan, // Entitlements come from profiles.plan / Stripe — never app_state.
     activeMode: pick(local.activeMode, remote.activeMode),
     customSystemPrompt: pick(
       local.customSystemPrompt,
@@ -183,7 +183,7 @@ function mergeAppState(
 }
 
 function appStateFromProfile(profile: AccountProfile): AppStatePayload {
-  const { meetings: _meetings, ...appState } = profile;
+  const { meetings: _meetings, plan: _plan, ...appState } = profile;
   return appState;
 }
 
@@ -296,7 +296,7 @@ export async function syncAccountData(userId: string): Promise<void> {
       await Promise.all([
         supabase
           .from("profiles")
-          .select("app_state, app_state_updated_at")
+          .select("app_state, app_state_updated_at, plan")
           .eq("id", userId)
           .maybeSingle(),
         supabase
@@ -324,6 +324,16 @@ export async function syncAccountData(userId: string): Promise<void> {
       null,
     );
 
+    const profilePlan = profileRow?.plan;
+    if (
+      profilePlan === "free" ||
+      profilePlan === "solo" ||
+      profilePlan === "pro" ||
+      profilePlan === "undetectable"
+    ) {
+      mergedProfile.plan = profilePlan;
+    }
+
     const profiles = {
       ...store.accountProfiles,
       [userId]: { ...mergedProfile, meetings: mergedMeetings },
@@ -340,6 +350,7 @@ export async function syncAccountData(userId: string): Promise<void> {
       customSystemPrompt: mergedProfile.customSystemPrompt,
       companyInfo: mergedProfile.companyInfo,
       knowledgeFiles: mergedProfile.knowledgeFiles,
+      knowledgeContext: mergedProfile.knowledgeContext,
       settings: mergedProfile.settings,
       meetings: mergedMeetings,
       upcoming: mergedProfile.upcoming,

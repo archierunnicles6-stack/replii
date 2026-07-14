@@ -24,6 +24,11 @@ if (hasPackagingSecrets()) {
     env: process.env,
   });
   if (result.status !== 0) process.exit(result.status ?? 1);
+} else if (process.env.CI === "true" || process.env.GITHUB_ACTIONS === "true") {
+  console.error(
+    "[replii] Missing required VITE_* secrets for CI packaging. Configure GitHub Actions secrets before releasing.",
+  );
+  process.exit(1);
 } else if (!existsSync(envPath)) {
   if (existsSync(envExamplePath)) {
     copyFileSync(envExamplePath, envPath);

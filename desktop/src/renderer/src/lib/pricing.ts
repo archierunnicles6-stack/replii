@@ -1,4 +1,4 @@
-import type { Plan } from "../../store/types";
+import type { Plan } from "../store/types";
 
 /** Public pricing tiers — single source of truth for paywall & settings. */
 export type PricingTierId = "free" | "pro" | "enterprise";
@@ -62,7 +62,7 @@ export const PRO_CARD_FEATURES: { icon: ProFeatureIcon; label: string }[] = [
 ];
 
 export const ENTERPRISE_SALES_MAILTO =
-  "mailto:sales@replii.app?subject=Replii%20Enterprise";
+  "mailto:sales@replii.ai?subject=Replii%20Enterprise";
 
 export const ENTERPRISE_TAGLINE = "Custom knowledge for teams.";
 

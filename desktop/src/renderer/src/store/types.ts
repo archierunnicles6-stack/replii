@@ -65,12 +65,12 @@ export function formatFreeOverlayRemaining(seconds: number): string {
   return `${mins} min${mins === 1 ? "" : "s"} left`;
 }
 
-/** Overlay display toggle is only available on legacy grandfathered plans. */
+/** Overlay display toggle is available on paid plans (Pro includes screen-share protection). */
 export function canUseDetectabilityToggle(plan: Plan): boolean {
-  return plan === "undetectable";
+  return isPaidPlan(plan);
 }
 
-/** Free / Solo / Pro show the overlay on screen share. */
+/** Free shows the overlay on screen share. Paid plans honor the invisibility toggle. */
 export function normalizedInvisibleSetting(plan: Plan, invisible: boolean): boolean {
   if (!canUseDetectabilityToggle(plan)) return false;
   return invisible;

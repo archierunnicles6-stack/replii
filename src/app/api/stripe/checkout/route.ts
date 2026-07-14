@@ -1,17 +1,38 @@
-import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { resolveBillingOrigin } from "@/lib/billing-api-base";
-import { normalizeBillingReturnUrl } from "@/lib/billing-return-urls";
+import {
+  normalizeBillingReturnUrl,
+  safeBillingPageUrl,
+} from "@/lib/billing-return-urls";
 import {
   stripePriceIdForPlan,
   type StripeBillingInterval,
   type StripePlanId,
 } from "@/lib/stripe-plans";
+import { jsonWithCors, optionsResponse } from "@/lib/api-cors";
+import { requireMatchingUser } from "@/lib/request-auth";
+import { clientKey, rateLimit } from "@/lib/api-rate-limit";
 
 const PAID_PLANS = new Set<StripePlanId>(["pro"]);
 
+export function OPTIONS(request: Request) {
+  return optionsResponse(request);
+}
+
 export async function POST(request: Request) {
   try {
+    const limited = rateLimit(clientKey(request, "stripe-checkout"), 20, 60_000);
+    if (!limited.ok) {
+      return jsonWithCors(
+        request,
+        { error: "Too many requests" },
+        {
+          status: 429,
+          headers: { "Retry-After": String(limited.retryAfterSec) },
+        },
+      );
+    }
+
     const body = (await request.json()) as {
       plan?: string;
       interval?: string;
@@ -21,45 +42,60 @@ export async function POST(request: Request) {
       cancelUrl?: string;
     };
 
+    const auth = await requireMatchingUser(request, body.userId);
+    if (!auth.ok) {
+      return jsonWithCors(request, { error: auth.error }, { status: auth.status });
+    }
+
     const plan = body.plan as StripePlanId | undefined;
     if (!plan || !PAID_PLANS.has(plan)) {
-      return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
+      return jsonWithCors(request, { error: "Invalid plan" }, { status: 400 });
     }
     const interval: StripeBillingInterval =
       body.interval === "annual" ? "annual" : "monthly";
-    if (!body.userId?.trim()) {
-      return NextResponse.json({ error: "userId is required" }, { status: 400 });
-    }
 
     const stripe = getStripe();
-    const priceId = stripePriceIdForPlan(plan, interval);
+    let priceId: string | null = null;
+    try {
+      priceId = stripePriceIdForPlan(plan, interval) ?? null;
+    } catch (err) {
+      console.error("[stripe] price config error:", err);
+      return jsonWithCors(
+        request,
+        { error: "Stripe is not configured on the server" },
+        { status: 503 },
+      );
+    }
     if (!stripe || !priceId) {
-      return NextResponse.json(
+      return jsonWithCors(
+        request,
         { error: "Stripe is not configured on the server" },
         { status: 503 },
       );
     }
 
     const origin = resolveBillingOrigin(request);
+    const userId = auth.user.id;
 
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
-      customer_email: body.email?.trim() || undefined,
+      customer_email:
+        body.email?.trim() || auth.user.email || undefined,
       line_items: [{ price: priceId, quantity: 1 }],
       success_url: normalizeBillingReturnUrl(body.successUrl, origin, {
         plan,
         to: "dashboard",
       }),
-      cancel_url: body.cancelUrl?.trim() || `${origin}/billing/cancel`,
-      client_reference_id: body.userId,
+      cancel_url: safeBillingPageUrl(body.cancelUrl, origin, "/billing/cancel"),
+      client_reference_id: userId,
       metadata: {
-        userId: body.userId,
+        userId,
         plan,
         interval,
       },
       subscription_data: {
         metadata: {
-          userId: body.userId,
+          userId,
           plan,
           interval,
         },
@@ -67,12 +103,16 @@ export async function POST(request: Request) {
     });
 
     if (!session.url) {
-      return NextResponse.json({ error: "Failed to create checkout session" }, { status: 500 });
+      return jsonWithCors(
+        request,
+        { error: "Failed to create checkout session" },
+        { status: 500 },
+      );
     }
 
-    return NextResponse.json({ url: session.url });
+    return jsonWithCors(request, { url: session.url });
   } catch (err) {
     console.error("[stripe] checkout error:", err);
-    return NextResponse.json({ error: "Checkout failed" }, { status: 500 });
+    return jsonWithCors(request, { error: "Checkout failed" }, { status: 500 });
   }
 }
