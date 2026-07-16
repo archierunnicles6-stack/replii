@@ -2,10 +2,26 @@
 
 import { getDownloadInfo } from "@/lib/download";
 import { useDownloadPlatform } from "@/hooks/useDownloadPlatform";
+import { useIsMobileDevice } from "@/hooks/useIsMobileDevice";
 
 export function DownloadInstallGuide() {
   const platform = useDownloadPlatform();
+  const isMobile = useIsMobileDevice();
   const { filename } = getDownloadInfo(platform);
+
+  if (isMobile) {
+    return (
+      <div className="mt-8 rounded-2xl border border-zinc-200 bg-zinc-50 p-5 sm:mt-10 sm:p-6">
+        <h2 className="text-[13px] font-semibold uppercase tracking-wider text-zinc-400">
+          Install on your computer
+        </h2>
+        <p className="mt-3 text-[14px] leading-relaxed text-zinc-600">
+          Replii installs as a native Mac or Windows app. Visit this download page from
+          your laptop or desktop to get the installer and step-by-step setup guide.
+        </p>
+      </div>
+    );
+  }
 
   if (platform === "windows") {
     return (

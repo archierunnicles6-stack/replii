@@ -54,12 +54,12 @@ const columns: FooterColumn[] = [
 export function Footer({ className = "bg-[#f7f8fa]" }: { className?: string }) {
   return (
     <footer className={className}>
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-12 px-6 py-14 md:flex-row md:items-start md:justify-between md:py-16">
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-4 py-12 sm:gap-12 sm:px-6 sm:py-14 md:flex-row md:items-start md:justify-between md:py-16">
         <Link href="/" className="flex items-center">
           <RepliiLogo variant="wordmark" className="h-6 w-auto" />
         </Link>
 
-        <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 sm:gap-16">
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 sm:gap-16">
           {columns.map((col) => (
             <div key={col.title}>
               <p className="text-[14px] font-semibold text-[#0a0a0a]">
@@ -118,12 +118,12 @@ export function Footer({ className = "bg-[#f7f8fa]" }: { className?: string }) {
       </div>
 
       <div className="border-t border-[#e8ebf0]">
-        <div className="mx-auto max-w-[1200px] px-6 py-4">
-          <p className="text-center text-[12px] leading-relaxed text-[#8b95a5] sm:text-left">
+        <div className="mx-auto max-w-[1200px] px-4 py-4 sm:px-6">
+          <p className="text-left text-[12px] leading-relaxed text-[#8b95a5]">
             {LEGAL.aiDisclaimerShort}
           </p>
         </div>
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-2 border-t border-[#e8ebf0] px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-2 border-t border-[#e8ebf0] px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p className="text-[13px] text-[#8b95a5]">
             © {new Date().getFullYear()} Replii. All rights reserved.
           </p>

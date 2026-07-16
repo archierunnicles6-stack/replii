@@ -22,7 +22,7 @@ export default function DownloadPage() {
     <>
       <Navbar />
       <main className="pt-14">
-        <div className="mx-auto max-w-2xl px-6 py-24 md:py-32">
+      <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24 md:py-32">
           <p className="text-[13px] font-medium text-replii-600">
             Desktop app · Sales calls
           </p>

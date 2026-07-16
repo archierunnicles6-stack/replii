@@ -1,25 +1,31 @@
+"use client";
+
 import { HeroAppPreview } from "./HeroAppPreview";
 import { DownloadLink } from "./DownloadLink";
+
 export function Hero() {
   return (
-    <section id="download" className="relative overflow-hidden pb-16 pt-6 md:pb-24 md:pt-10">
-      <div className="relative mx-auto flex max-w-[1200px] flex-col items-center px-6 text-center">
-        <h1 className="max-w-[720px] text-balance text-[2.75rem] font-semibold leading-[1.1] tracking-[-0.03em] text-[#1a1a1a] sm:text-[3.5rem] md:text-[4rem]">
+    <section
+      id="download"
+      className="relative overflow-hidden px-0 pb-12 pt-4 sm:pb-16 sm:pt-6 md:pb-24 md:pt-10"
+    >
+      <div className="relative mx-auto flex max-w-[1200px] flex-col items-center px-4 text-center sm:px-6">
+        <h1 className="max-w-[720px] text-balance text-[2.25rem] font-semibold leading-[1.12] tracking-[-0.03em] text-[#1a1a1a] sm:text-[3.25rem] md:text-[4rem]">
           Everything You Need.
           <br />
           Before You Ask.
         </h1>
 
-        <p className="mt-5 max-w-[560px] text-[16px] leading-[1.6] text-[#666666] md:text-[17px]">
+        <p className="mt-4 max-w-[560px] text-[15px] leading-[1.6] text-[#666666] sm:mt-5 sm:text-[16px] md:text-[17px]">
           Replii coaches your reps in real time — surfacing the right words during live
           calls and logging every session for your review.
         </p>
 
-        <div className="mt-8 flex w-full max-w-md flex-col items-center gap-3">
+        <div className="mt-7 flex w-full max-w-md flex-col items-center sm:mt-8">
           <DownloadLink />
         </div>
 
-        <div className="mt-14 w-full md:mt-16">
+        <div className="mt-10 w-full sm:mt-14 md:mt-16">
           <HeroAppPreview />
         </div>
       </div>

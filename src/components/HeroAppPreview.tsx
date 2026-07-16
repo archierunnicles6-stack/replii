@@ -35,8 +35,8 @@ const features = [
 export function HeroAppPreview() {
   return (
     <div className="relative mx-auto w-full max-w-[740px]">
-      <div className="relative overflow-hidden rounded-[16px] border border-white/50 bg-white/55 shadow-[0_20px_60px_rgba(0,0,0,0.08)] backdrop-blur-xl">
-        <div className="border-b border-white/40 px-5 py-3">
+      <div className="relative overflow-hidden rounded-[14px] border border-white/50 bg-white/55 shadow-[0_16px_48px_rgba(0,0,0,0.08)] backdrop-blur-xl sm:rounded-[16px] sm:shadow-[0_20px_60px_rgba(0,0,0,0.08)]">
+        <div className="border-b border-white/40 px-4 py-2.5 sm:px-5 sm:py-3">
           <div className="flex items-center gap-2">
             <SparkleIcon />
             <span className="text-[13px] font-medium text-[#9ca3af]">AI Response</span>
@@ -44,7 +44,7 @@ export function HeroAppPreview() {
         </div>
 
         <div
-          className="relative space-y-4 px-5 py-4 pb-8 text-left text-[13px] leading-[1.65] text-[#4b5563]"
+          className="relative space-y-3.5 px-4 py-3.5 pb-7 text-left text-[12.5px] leading-[1.65] text-[#4b5563] sm:space-y-4 sm:px-5 sm:py-4 sm:pb-8 sm:text-[13px]"
           style={{
             maskImage: "linear-gradient(to bottom, black 60%, transparent 100%)",
             WebkitMaskImage: "linear-gradient(to bottom, black 60%, transparent 100%)",

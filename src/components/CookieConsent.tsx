@@ -233,8 +233,7 @@ export function CookieConsent() {
           aria-modal="false"
           aria-labelledby={titleId}
           aria-label="Cookie consent"
-          className="fixed inset-x-0 bottom-0 z-[9999] border-t border-[#e4e7ec] bg-white p-4 shadow-[0_-8px_30px_rgba(15,23,42,0.12)] sm:p-5"
-        >
+          className="fixed inset-x-0 bottom-0 z-[9999] border-t border-[#e4e7ec] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(15,23,42,0.12)] sm:p-5 sm:pb-5"        >
           <div className="mx-auto flex max-w-[1200px] flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
             <div className="min-w-0 flex-1">
               <p

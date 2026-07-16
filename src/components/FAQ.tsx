@@ -26,7 +26,7 @@ const defaultFaqs: FaqItem[] = [
   },
   {
     q: "What languages and apps are supported?",
-    a: "Replii works on macOS with Zoom, Google Meet, Microsoft Teams, Webex, and any browser-based calling tool. Real-time transcription is available across 12+ languages.",
+    a: "Replii works on Mac and Windows with Zoom, Google Meet, Microsoft Teams, Webex, and any browser-based calling tool. Real-time transcription is available across 12+ languages. The native app is desktop-only.",
   },
   {
     q: "Can I talk to customer support?",
@@ -47,20 +47,20 @@ export function FAQ({
 
   return (
     <section id={id} className={className}>
-      <div className="mx-auto max-w-[1200px] px-6 py-24 md:py-32">
-        <h2 className="text-[2rem] font-semibold tracking-[-0.03em] text-[#0a0a0a] md:text-[2.5rem]">
+      <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 sm:py-24 md:py-32">
+        <h2 className="text-[1.65rem] font-semibold tracking-[-0.03em] text-[#0a0a0a] sm:text-[2rem] md:text-[2.5rem]">
           Frequently asked questions
         </h2>
 
-        <div className="mt-12 border-t border-[#ececef]">
+        <div className="mt-8 border-t border-[#ececef] sm:mt-12">
           {faqs.map((faq, i) => (
             <div key={faq.q} className="border-b border-[#ececef]">
               <button
                 type="button"
                 onClick={() => setOpen(open === i ? null : i)}
-                className="flex w-full items-center justify-between gap-6 py-5 text-left md:py-6"
+                className="flex min-h-[52px] w-full items-center justify-between gap-4 py-4 text-left sm:gap-6 sm:py-5 md:py-6"
               >
-                <span className="text-[15px] font-normal text-[#0a0a0a] md:text-[16px]">
+                <span className="text-[14px] font-normal text-[#0a0a0a] sm:text-[15px] md:text-[16px]">
                   {faq.q}
                 </span>
                 <ChevronIcon
@@ -70,7 +70,7 @@ export function FAQ({
                 />
               </button>
               {open === i ? (
-                <p className="pb-5 pr-10 text-[14px] leading-[1.65] text-[#71717a] md:pb-6 md:text-[15px]">
+                <p className="pb-4 pr-8 text-[13px] leading-[1.65] text-[#71717a] sm:pb-5 sm:pr-10 sm:text-[14px] md:pb-6 md:text-[15px]">
                   {faq.a}
                 </p>
               ) : null}

@@ -1,3 +1,5 @@
+"use client";
+
 import { CommandKeysGraphic } from "./CommandKeysGraphic";
 import { DownloadLink } from "./DownloadLink";
 
@@ -21,15 +23,15 @@ export function CTA({
         />
       ) : null}
 
-      <div className="relative mx-auto flex max-w-[1200px] items-center justify-between gap-12 px-6 py-24 md:py-32">
-        <div className="max-w-[560px]">
-          <h2 className="text-[2rem] font-semibold leading-[1.15] tracking-[-0.03em] text-[#0a0a0a] md:text-[2.5rem]">
+      <div className="relative mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-8 px-4 py-16 sm:gap-12 sm:px-6 sm:py-24 md:flex-row md:items-center md:py-32">
+        <div className="w-full max-w-[560px]">
+          <h2 className="text-[1.65rem] font-semibold leading-[1.2] tracking-[-0.03em] text-[#0a0a0a] sm:text-[2rem] sm:leading-[1.15] md:text-[2.5rem]">
             Sales AI that helps during the call, not after.
           </h2>
-          <p className="mt-4 text-[16px] text-[#6b7c93] md:text-[17px]">
+          <p className="mt-3 text-[15px] text-[#6b7c93] sm:mt-4 sm:text-[16px] md:text-[17px]">
             Try Replii on your next call today.
           </p>
-          <div className="mt-8">
+          <div className="mt-7 sm:mt-8">
             <DownloadLink />
           </div>
         </div>
