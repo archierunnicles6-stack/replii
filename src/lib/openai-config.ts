@@ -10,6 +10,8 @@ export const OPENAI_LIMITS = {
   recapMaxTokens: 300,
   assistMaxTokens: 100,
   assistRecapMaxTokens: 280,
+  /** Ceiling for Cluely-style copilot layouts (coding / behavioural / math). */
+  assistCopilotMaxTokens: 1600,
   summaryMaxTokens: 600,
   transcriptLines: 6,
   transcriptChars: 12_000,

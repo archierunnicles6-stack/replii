@@ -1,0 +1,59 @@
+import {
+  buildCopilotSystemPrompt,
+  buildCopilotUserPrompt,
+  hintFormatReminder,
+} from "../../lib/copilot-prompts";
+import type { ContentHint } from "../../lib/suggestion-types";
+import type { BuiltContext, ClassifiedUtterance } from "./types";
+import { formatContextBrief } from "./context";
+
+export interface ConstructedPrompt {
+  system: string;
+  user: string;
+  hint: ContentHint;
+  /** Sales path keeps JSON scoring via /api/suggest. */
+  useSalesJson: boolean;
+}
+
+/**
+ * Prompt construction — style/length live in the prompt, not the UI.
+ */
+export function constructSuggestionPrompt(opts: {
+  product: string;
+  objections: string;
+  coachingContext?: string;
+  context: BuiltContext;
+  classified: ClassifiedUtterance;
+  hint: ContentHint;
+  manualAction?: string;
+}): ConstructedPrompt {
+  const hint = opts.hint;
+  const useSalesJson = hint === "sales";
+
+  const system = buildCopilotSystemPrompt(
+    opts.product,
+    opts.objections,
+    opts.coachingContext,
+  );
+
+  const brief = formatContextBrief(opts.context, opts.classified);
+  const baseUser = buildCopilotUserPrompt(
+    opts.context.currentQuestion,
+    opts.context.transcriptBlock,
+    opts.context.screenBlock || "SCREEN CONTENT:\n(none captured)",
+    {
+      micOnly: opts.context.micOnly,
+      hint,
+      manualAction: opts.manualAction,
+    },
+  );
+
+  const user = `${baseUser}
+
+CONTEXT BRIEF:
+${brief}
+
+Format reminder: ${hintFormatReminder(hint)}`;
+
+  return { system, user, hint, useSalesJson };
+}

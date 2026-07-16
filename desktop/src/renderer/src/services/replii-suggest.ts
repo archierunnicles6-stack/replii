@@ -237,9 +237,41 @@ export async function streamRepliiSuggestion(
     micOnly?: boolean;
     fast?: boolean;
     isQuestion?: boolean;
+    hasSystemAudio?: boolean;
+    hasMic?: boolean;
     signal?: AbortSignal;
   } = {},
 ): Promise<RepliiSuggestion | null> {
+  // Prefer the Cluely-style pipeline when audio-source flags are available.
+  if (options.hasSystemAudio != null || options.hasMic != null) {
+    const { runSuggestionPipeline } = await import("./suggestion-pipeline");
+    const lines = transcript.map((t, i) => ({
+      id: `line-${i}`,
+      speaker: t.speaker,
+      text: t.text,
+      timestamp: t.timestamp ?? i,
+    }));
+    const result = await runSuggestionPipeline({
+      triggerText: prospectText,
+      transcript: lines,
+      screenContent: options.screenContent,
+      hasSystemAudio: options.hasSystemAudio ?? !options.micOnly,
+      hasMic: options.hasMic ?? true,
+      product: options.product,
+      objections: options.objections,
+      coachingContext: options.coachingContext,
+      signal: options.signal,
+      onChunk: options.onChunk,
+    });
+    if (!result || result.suppressed) return null;
+    return {
+      suggestion: result.suggestion,
+      health: result.health,
+      talkRatio: result.talkRatio,
+      missing: result.missing,
+    };
+  }
+
   const result = await getRepliiSuggestion(prospectText, transcript, {
     product: options.product,
     objections: options.objections,
