@@ -10,7 +10,7 @@ import { pricingTierToPlan } from "../lib/pricing";
 import { isPaidPlan } from "../store/types";
 import { syncPlanLimitsToMain, useAppStore } from "../store/useAppStore";
 
-const PAID: Plan[] = ["pro", "solo", "undetectable"];
+const PAID: Plan[] = ["pro", "solo", "undetectable", "lifetime"];
 
 async function authHeaders(): Promise<HeadersInit> {
   const { getSupabase } = await import("../lib/supabase");
@@ -178,10 +178,26 @@ export async function syncPlanFromProfile(userId: string): Promise<Plan | null> 
 
   if (error || !data?.plan) return null;
   const plan = data.plan as Plan;
-  if (plan === "free" || plan === "solo" || plan === "pro" || plan === "undetectable") {
+  if (
+    plan === "free" ||
+    plan === "solo" ||
+    plan === "pro" ||
+    plan === "undetectable" ||
+    plan === "lifetime"
+  ) {
     return plan;
   }
   return null;
+}
+
+function isKnownPlan(plan: string | undefined): plan is Plan {
+  return (
+    plan === "free" ||
+    plan === "solo" ||
+    plan === "pro" ||
+    plan === "undetectable" ||
+    plan === "lifetime"
+  );
 }
 
 async function syncPlanFromStripeApi(userId: string): Promise<Plan | null> {
@@ -195,11 +211,7 @@ async function syncPlanFromStripeApi(userId: string): Promise<Plan | null> {
   if (!res.ok) return null;
 
   const data = (await res.json().catch(() => ({}))) as { plan?: string };
-  const plan = data.plan as Plan | undefined;
-  if (plan === "free" || plan === "solo" || plan === "pro" || plan === "undetectable") {
-    return plan;
-  }
-  return null;
+  return isKnownPlan(data.plan) ? data.plan : null;
 }
 
 /** Read plan from Supabase, falling back to a server-side Stripe sync when needed. */

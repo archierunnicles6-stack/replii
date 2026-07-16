@@ -203,25 +203,27 @@ export const termsSections: LegalSection[] = [
     content: (
       <>
         <LegalP>
-          Some features require a paid subscription. Pricing, plan names, and
-          included features are described on our website and in the application
-          and may change. Unless otherwise stated, subscriptions renew
-          automatically until canceled.
+          Some features require a paid plan (subscription or one-time Lifetime
+          purchase). Pricing, plan names, and included features are described on
+          our website and in the application and may change. Unless otherwise
+          stated, subscriptions renew automatically until canceled. Lifetime is a
+          one-time payment for ongoing access for the life of the Service.
         </LegalP>
         <LegalP>
           Payments are processed by third-party payment processors (such as
-          Stripe). By subscribing, you authorize us and our processors to charge
-          your payment method on a recurring basis. You are responsible for all
-          applicable taxes.
+          Stripe). By purchasing, you authorize us and our processors to charge
+          your payment method (on a recurring basis for subscriptions, or once
+          for Lifetime). You are responsible for all applicable taxes.
         </LegalP>
         <LegalP>
-          Paid Pro subscriptions include a 14-day money-back guarantee from the
-          date of first purchase. Contact {LEGAL.contact.support} within that
-          period and we will refund the charge. After the guarantee window,
-          fees are non-refundable except where required by law. Downgrades and
-          cancellations take effect at the end of the current billing period
-          unless stated otherwise. Free trials, if offered, convert to paid
-          plans unless canceled before the trial ends.
+          Paid Pro subscriptions and Lifetime purchases include a 14-day
+          money-back guarantee from the date of first purchase. Contact{" "}
+          {LEGAL.contact.support} within that period and we will refund the
+          charge. After the guarantee window, fees are non-refundable except
+          where required by law. Downgrades and cancellations of subscriptions
+          take effect at the end of the current billing period unless stated
+          otherwise. Free trials, if offered, convert to paid plans unless
+          canceled before the trial ends.
         </LegalP>
         <LegalP>
           We may change pricing upon reasonable notice. Continued use after a

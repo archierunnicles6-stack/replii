@@ -50,6 +50,16 @@ export function stripeProAnnualPriceId(): string {
   );
 }
 
+/** Lifetime one-time price ID (optional — checkout can use price_data). */
+export function stripeLifetimePriceId(): string {
+  return process.env.STRIPE_PRICE_LIFETIME?.trim() || "";
+}
+
+/** Lifetime product ID (optional — used with price_data fallback). */
+export function stripeLifetimeProductId(): string {
+  return process.env.STRIPE_PRODUCT_LIFETIME?.trim() || "";
+}
+
 /** Pro monthly product ID — accepts legacy STRIPE_PRODUCT_PRO. */
 export function stripeProMonthlyProductId(): string {
   return envOrDefault(

@@ -19,7 +19,7 @@ const categories = [
       },
       {
         q: "Is Replii free?",
-        a: "Replii offers a free starter tier with limited AI responses. Pro unlocks unlimited coaching, custom playbooks, and priority support.",
+        a: "Replii offers a free starter tier with limited AI responses. Pro and Lifetime unlock unlimited coaching, custom playbooks, and 24/7 support.",
       },
     ],
   },

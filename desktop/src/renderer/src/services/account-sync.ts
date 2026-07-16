@@ -329,7 +329,8 @@ export async function syncAccountData(userId: string): Promise<void> {
       profilePlan === "free" ||
       profilePlan === "solo" ||
       profilePlan === "pro" ||
-      profilePlan === "undetectable"
+      profilePlan === "undetectable" ||
+      profilePlan === "lifetime"
     ) {
       mergedProfile.plan = profilePlan;
     }

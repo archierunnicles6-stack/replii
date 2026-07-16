@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import type { BillingInterval } from "../../lib/pricing";
 import {
   ANNUAL_DISCOUNT_PERCENT,
-  ENTERPRISE_TAGLINE,
+  LIFETIME_CARD_FEATURES,
   PRO_CARD_FEATURES,
+  lifetimePriceDisplay,
   priceForInterval,
 } from "../../lib/pricing";
 
@@ -62,12 +63,14 @@ function UpgradeButton({
   loading,
   isCurrent = false,
   showDiscount,
+  label = "Upgrade",
   onClick,
 }: {
   variant: "light" | "blue";
   loading: boolean;
   isCurrent?: boolean;
   showDiscount: boolean;
+  label?: string;
   onClick: () => void;
 }) {
   const isLight = variant === "light";
@@ -93,7 +96,7 @@ function UpgradeButton({
         "Current plan"
       ) : (
         <>
-          Upgrade
+          {label}
           {showDiscount ? (
             <span
               className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
@@ -191,31 +194,54 @@ export function ProPlanCard({
   );
 }
 
-export function EnterprisePlanCard({
-  onContactSales,
+export function LifetimePlanCard({
+  loading,
+  isCurrent = false,
+  onSelect,
 }: {
-  onContactSales: () => void;
+  loading: boolean;
+  isCurrent?: boolean;
+  onSelect: () => void;
 }) {
+  const { current, original } = lifetimePriceDisplay();
+
   return (
     <div className="flex h-full min-h-[460px] w-full flex-col rounded-[24px] border border-zinc-200 bg-white p-8 shadow-[0_12px_40px_rgba(0,0,0,0.06)]">
-      <p className="text-[14px] font-medium text-zinc-600">Enterprise</p>
-
-      <div className="mt-4 flex items-baseline gap-2">
-        <span className="text-[40px] font-bold leading-none tracking-[-0.03em] text-zinc-900">
-          Custom
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[14px] font-medium text-zinc-600">Lifetime</p>
+        <span className="shrink-0 rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-semibold text-zinc-600">
+          Best value
         </span>
       </div>
 
-      <p className="mt-2 text-[13px] text-zinc-500">{ENTERPRISE_TAGLINE}</p>
+      <div className="mt-4 flex items-baseline gap-2">
+        <span className="text-[15px] text-zinc-400 line-through">{original}</span>
+        <span className="text-[40px] font-bold leading-none tracking-[-0.03em] text-zinc-900">
+          {current}
+        </span>
+      </div>
+      <p className="mt-1 text-[13px] text-zinc-500">One-time payment</p>
 
-      <div className="mt-auto pt-8">
-        <button
-          type="button"
-          onClick={onContactSales}
-          className="flex h-[52px] w-full items-center justify-center rounded-2xl bg-gradient-to-b from-[#5aa7f9] to-[#3b82f6] text-[15px] font-semibold text-white transition-opacity hover:opacity-95"
-        >
-          Contact Sales
-        </button>
+      <ul className="mt-8 flex-1 space-y-4">
+        {LIFETIME_CARD_FEATURES.map((feature) => (
+          <li key={feature.label} className="flex items-center gap-3">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-zinc-200 bg-zinc-50">
+              <CheckIcon className="h-3.5 w-3.5 text-zinc-700" />
+            </div>
+            <span className="text-[14px] leading-snug text-zinc-700">{feature.label}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-8">
+        <UpgradeButton
+          variant="blue"
+          loading={loading}
+          isCurrent={isCurrent}
+          showDiscount={false}
+          label="Get Lifetime"
+          onClick={onSelect}
+        />
       </div>
     </div>
   );

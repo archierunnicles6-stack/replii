@@ -1,7 +1,7 @@
 import type { Plan } from "../store/types";
 
 /** Public pricing tiers — single source of truth for paywall & settings. */
-export type PricingTierId = "free" | "pro" | "enterprise";
+export type PricingTierId = "free" | "pro" | "lifetime";
 
 export type BillingInterval = "monthly" | "annual";
 
@@ -11,8 +11,23 @@ export interface PaidPlanPricing {
   annualYearly: number;
 }
 
+export interface LifetimePlanPricing {
+  /** One-time price in GBP. */
+  current: number;
+  /** Struck-through “was” price in GBP. */
+  original: number;
+  currency: "gbp";
+}
+
 export const PAID_PLAN_PRICING: Record<"pro", PaidPlanPricing> = {
   pro: { monthly: 20, annualYearly: 167.88 },
+};
+
+/** Lifetime deal — one-time GBP payment for Pro-equivalent access forever. */
+export const LIFETIME_PLAN_PRICING: LifetimePlanPricing = {
+  current: 799,
+  original: 1598,
+  currency: "gbp",
 };
 
 export const ANNUAL_DISCOUNT_PERCENT = Math.round(
@@ -21,6 +36,14 @@ export const ANNUAL_DISCOUNT_PERCENT = Math.round(
 
 export function formatPrice(amount: number): string {
   return `$${amount.toFixed(2).replace(/\.00$/, "")}`;
+}
+
+export function formatGbpPrice(amount: number): string {
+  const formatted = amount.toLocaleString("en-GB", {
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
+  return `£${formatted}`;
 }
 
 export function priceForInterval(
@@ -37,6 +60,13 @@ export function priceForInterval(
   return { current: formatPrice(pricing.monthly) };
 }
 
+export function lifetimePriceDisplay(): { current: string; original: string } {
+  return {
+    current: formatGbpPrice(LIFETIME_PLAN_PRICING.current),
+    original: formatGbpPrice(LIFETIME_PLAN_PRICING.original),
+  };
+}
+
 export const STARTER_FEATURES = [
   "30 minutes of live overlay",
   "Unlimited real-time meeting notetaking",
@@ -44,10 +74,13 @@ export const STARTER_FEATURES = [
   "Ask AI about all your past meetings",
 ] as const;
 
+/** Shared paid-plan perk (Pro + Lifetime). */
+export const PAID_SUPPORT_PERK = "24/7 support";
+
 export const PRO_FEATURES = [
   "Unlimited AI responses",
   "Unlimited access to latest AI models",
-  "Priority support",
+  PAID_SUPPORT_PERK,
   "Undetectable on screen share",
 ] as const;
 
@@ -57,24 +90,23 @@ export type ProFeatureIcon = "infinity" | "check";
 export const PRO_CARD_FEATURES: { icon: ProFeatureIcon; label: string }[] = [
   { icon: "infinity", label: "Unlimited AI responses" },
   { icon: "check", label: "Unlimited access to latest AI models" },
-  { icon: "check", label: "Priority support" },
+  { icon: "check", label: PAID_SUPPORT_PERK },
   { icon: "check", label: "Undetectable on screen share" },
 ];
 
-export const ENTERPRISE_SALES_MAILTO =
-  "mailto:sales@replii.ai?subject=Replii%20Enterprise";
-
-export const ENTERPRISE_TAGLINE = "Custom knowledge for teams.";
-
-export const ENTERPRISE_INCLUDES_LABEL = "Everything in Pro, plus...";
-
-export const ENTERPRISE_FEATURES = [
-  "Post-call coaching and analytics",
-  "RAG knowledge base",
-  "User provisioning & role-based access",
-  "Single sign-on & IDP integration",
-  "Enterprise security & no data training",
+/** Lifetime extras (shown under “Everything in Pro, plus…”). */
+export const LIFETIME_FEATURES = [
+  "Pay once — no renewals",
+  "Lifetime product updates",
+  PAID_SUPPORT_PERK,
 ] as const;
+
+export const LIFETIME_CARD_FEATURES: { icon: ProFeatureIcon; label: string }[] = [
+  { icon: "check", label: "Everything in Pro" },
+  { icon: "check", label: "Pay once — no renewals" },
+  { icon: "check", label: "Lifetime product updates" },
+  { icon: "check", label: PAID_SUPPORT_PERK },
+];
 
 export interface PricingTier {
   id: PricingTierId;
@@ -107,13 +139,13 @@ export const PRICING_TIERS: PricingTier[] = [
     features: [...PRO_FEATURES],
   },
   {
-    id: "enterprise",
-    name: "Enterprise",
-    priceLabel: "Custom",
-    tagline: ENTERPRISE_TAGLINE,
-    cta: "Contact Sales",
-    includesLabel: ENTERPRISE_INCLUDES_LABEL,
-    features: [...ENTERPRISE_FEATURES],
+    id: "lifetime",
+    name: "Lifetime",
+    priceLabel: formatGbpPrice(LIFETIME_PLAN_PRICING.current),
+    tagline: "Pay once. Own it forever.",
+    cta: "Get Lifetime",
+    includesLabel: "Everything in Pro, plus...",
+    features: [...LIFETIME_FEATURES],
   },
 ];
 
@@ -122,6 +154,7 @@ const PLAN_RANK: Record<Plan, number> = {
   solo: 1,
   pro: 2,
   undetectable: 2,
+  lifetime: 3,
 };
 
 export function planRank(plan: Plan): number {
@@ -129,6 +162,7 @@ export function planRank(plan: Plan): number {
 }
 
 export function normalizeDisplayPlan(plan: Plan): PricingTierId {
+  if (plan === "lifetime") return "lifetime";
   if (plan === "pro" || plan === "solo" || plan === "undetectable") return "pro";
   return "free";
 }
@@ -139,12 +173,11 @@ export function displayPlanLabel(plan: Plan): string {
 }
 
 export function canUpgradeTo(target: PricingTierId, current: Plan): boolean {
-  if (target === "enterprise") return false;
-  const targetPlan: Plan = target;
+  if (target === "free") return false;
+  const targetPlan: Plan = pricingTierToPlan(target);
   return planRank(targetPlan) > planRank(current);
 }
 
 export function pricingTierToPlan(id: PricingTierId): Plan {
-  if (id === "enterprise") return "pro";
   return id;
 }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { BillingInterval, PricingTierId } from "../lib/pricing";
-import { ENTERPRISE_SALES_MAILTO } from "../lib/pricing";
+import { canUpgradeTo } from "../lib/pricing";
 import type { PurchaseReturnTo } from "../lib/billing-return";
 import { completePurchaseReturn } from "../lib/billing-return";
 import {
@@ -17,25 +17,31 @@ export function usePricingCheckout({
   onComplete?: () => void;
   returnToAfterPurchase?: PurchaseReturnTo;
 } = {}) {
-  const { user } = useAppStore();
+  const { user, plan } = useAppStore();
   const navigate = useNavigate();
   const [loadingTier, setLoadingTier] = useState<PricingTierId | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleContactSales = () => {
-    void window.replii?.openExternal?.(ENTERPRISE_SALES_MAILTO);
+    void window.replii?.openExternal?.(
+      "mailto:sales@replii.ai?subject=Replii%20Enterprise",
+    );
   };
 
   const handleSelect = async (tierId: PricingTierId, interval: BillingInterval) => {
     setError(null);
 
-    if (tierId === "enterprise") {
-      handleContactSales();
+    if (tierId === "free") {
+      onComplete?.();
       return;
     }
 
-    if (tierId === "free") {
-      onComplete?.();
+    if (!canUpgradeTo(tierId, plan)) {
+      setError(
+        tierId === "lifetime"
+          ? "You already have Lifetime access."
+          : "You already have this plan or higher.",
+      );
       return;
     }
 
