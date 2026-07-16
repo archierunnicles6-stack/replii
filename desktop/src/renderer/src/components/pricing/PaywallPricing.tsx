@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { BillingInterval, PricingTierId } from "../../lib/pricing";
 import {
   BillingToggle,
-  EnterprisePlanCard,
+  LifetimePlanCard,
   PricingCardColumn,
   PricingCardsRow,
   ProPlanCard,
@@ -33,7 +33,6 @@ function buildFreeLinkLabel(freeOverlaySecondsRemaining?: number): string {
 export function PaywallPricing({
   loadingTier,
   onSelect,
-  onContactSales,
   onStartFree,
   freeLinkLabel,
   freeOverlaySecondsRemaining,
@@ -44,7 +43,7 @@ export function PaywallPricing({
 }: {
   loadingTier?: PricingTierId | null;
   onSelect: (id: PricingTierId, interval: BillingInterval) => void;
-  onContactSales: () => void;
+  onContactSales?: () => void;
   onStartFree: () => void;
   freeLinkLabel?: string;
   freeOverlaySecondsRemaining?: number;
@@ -91,13 +90,16 @@ export function PaywallPricing({
           />
         </PricingCardColumn>
         <PricingCardColumn>
-          <EnterprisePlanCard onContactSales={onContactSales} />
+          <LifetimePlanCard
+            loading={loadingTier === "lifetime"}
+            onSelect={() => onSelect("lifetime", interval)}
+          />
         </PricingCardColumn>
       </PricingCardsRow>
 
       <p className={`text-center text-[11px] leading-relaxed text-zinc-400 ${embedded ? "mt-4" : "mt-5"}`}>
-        Subscriptions renew automatically until cancelled. By upgrading you agree
-        to our{" "}
+        Pro subscriptions renew automatically until cancelled. Lifetime is a
+        one-time payment. By upgrading you agree to our{" "}
         <button
           type="button"
           onClick={() => openLegalLink(legalLinks.terms)}

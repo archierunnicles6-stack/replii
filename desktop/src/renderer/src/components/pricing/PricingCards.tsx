@@ -3,7 +3,7 @@ import { normalizeDisplayPlan } from "../../lib/pricing";
 import type { Plan } from "../../store/types";
 import {
   ProPlanCard,
-  EnterprisePlanCard,
+  LifetimePlanCard,
   PricingCardColumn,
   PricingCardsRow,
 } from "./PaywallPlanCards";
@@ -14,14 +14,13 @@ export function PricingCards({
   interval,
   layout = "row",
   onSelect,
-  onContactSales,
 }: {
   currentPlan: Plan;
   loadingTier?: PricingTierId | null;
   interval: "monthly" | "annual";
   layout?: "row" | "stack";
   onSelect: (id: PricingTierId) => void;
-  onContactSales: () => void;
+  onContactSales?: () => void;
 }) {
   const displayPlan = normalizeDisplayPlan(currentPlan);
 
@@ -36,7 +35,11 @@ export function PricingCards({
         />
       </PricingCardColumn>
       <PricingCardColumn>
-        <EnterprisePlanCard onContactSales={onContactSales} />
+        <LifetimePlanCard
+          loading={loadingTier === "lifetime"}
+          isCurrent={displayPlan === "lifetime"}
+          onSelect={() => onSelect("lifetime")}
+        />
       </PricingCardColumn>
     </PricingCardsRow>
   );

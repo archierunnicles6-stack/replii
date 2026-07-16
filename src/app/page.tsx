@@ -7,6 +7,7 @@ import { RealTimeTranscription } from "@/components/RealTimeTranscription";
 import { FAQ } from "@/components/FAQ";
 import { CTA } from "@/components/CTA";
 import { Footer } from "@/components/Footer";
+import { CookieConsent } from "@/components/CookieConsent";
 
 export default function Home() {
   return (
@@ -27,6 +28,8 @@ export default function Home() {
         <CTA />
       </main>
       <Footer />
+      {/* Landing mounts its own banner so consent always appears on `/`. */}
+      <CookieConsent />
     </div>
   );
 }

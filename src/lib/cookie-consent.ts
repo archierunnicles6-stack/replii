@@ -1,4 +1,4 @@
-export const COOKIE_CONSENT_VERSION = 1;
+export const COOKIE_CONSENT_VERSION = 2;
 export const COOKIE_CONSENT_STORAGE_KEY = "replii-cookie-consent";
 export const COOKIE_CONSENT_EVENT = "replii-cookie-consent-updated";
 export const COOKIE_CONSENT_OPEN_EVENT = "replii-cookie-consent-open";
@@ -32,13 +32,31 @@ export const DEFAULT_ACCEPTED_CONSENT: CookieConsentPreferences = {
   marketing: true,
 };
 
+function parseStoredConsent(raw: string | null): CookieConsentPreferences | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as CookieConsentPreferences;
+    if (parsed.version !== COOKIE_CONSENT_VERSION) return null;
+    if (typeof parsed.functional !== "boolean") return null;
+    if (typeof parsed.analytics !== "boolean") return null;
+    if (typeof parsed.marketing !== "boolean") return null;
+    return {
+      version: COOKIE_CONSENT_VERSION,
+      timestamp: typeof parsed.timestamp === "string" ? parsed.timestamp : "",
+      necessary: true,
+      functional: parsed.functional,
+      analytics: parsed.analytics,
+      marketing: parsed.marketing,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function hasStoredConsent(): boolean {
   if (typeof window === "undefined") return false;
   try {
-    const raw = localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY);
-    if (!raw) return false;
-    const parsed = JSON.parse(raw) as CookieConsentPreferences;
-    return parsed.version === COOKIE_CONSENT_VERSION;
+    return parseStoredConsent(localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY)) !== null;
   } catch {
     return false;
   }
@@ -47,11 +65,7 @@ export function hasStoredConsent(): boolean {
 export function readCookieConsent(): CookieConsentPreferences | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as CookieConsentPreferences;
-    if (parsed.version !== COOKIE_CONSENT_VERSION) return null;
-    return parsed;
+    return parseStoredConsent(localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY));
   } catch {
     return null;
   }
@@ -69,10 +83,17 @@ export function saveCookieConsent(
     marketing: preferences.marketing,
   };
 
-  localStorage.setItem(COOKIE_CONSENT_STORAGE_KEY, JSON.stringify(consent));
-  window.dispatchEvent(
-    new CustomEvent(COOKIE_CONSENT_EVENT, { detail: consent }),
-  );
+  try {
+    localStorage.setItem(COOKIE_CONSENT_STORAGE_KEY, JSON.stringify(consent));
+  } catch {
+    // Private mode / quota — still notify listeners so UI can close.
+  }
+
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent(COOKIE_CONSENT_EVENT, { detail: consent }),
+    );
+  }
 
   return consent;
 }

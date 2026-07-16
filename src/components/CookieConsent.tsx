@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { LEGAL_ROUTES } from "@/content/legal/config";
+import { brandSolidButtonClassName } from "@/lib/brand";
 import {
   COOKIE_CONSENT_EVENT,
   COOKIE_CONSENT_OPEN_EVENT,
@@ -27,7 +29,8 @@ const preferenceOptions: {
   {
     key: "functional",
     title: "Functional",
-    description: "Remember non-essential preferences (currently unused beyond consent storage).",
+    description:
+      "Remember non-essential preferences (currently unused beyond consent storage).",
   },
   {
     key: "analytics",
@@ -41,22 +44,8 @@ const preferenceOptions: {
   },
 ];
 
-function InfoIcon() {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 20 20"
-      className="mt-0.5 h-5 w-5 shrink-0 text-[#1a1f2c]"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-    >
-      <circle cx="10" cy="10" r="7.25" />
-      <path d="M10 9.25v4.5" strokeLinecap="round" />
-      <circle cx="10" cy="6.75" r="0.75" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
+/** Prevents a double banner if mounted from both layout and the landing page. */
+let activeCookieConsentMounts = 0;
 
 function Toggle({
   checked,
@@ -78,7 +67,7 @@ function Toggle({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-        checked ? "bg-[#4b8bf5]" : "bg-[#d7dce5]"
+        checked ? "bg-[#4A90E2]" : "bg-[#d7dce5]"
       } ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
     >
       <span
@@ -90,7 +79,14 @@ function Toggle({
   );
 }
 
+const secondaryButtonClassName =
+  "inline-flex h-11 items-center justify-center rounded-xl border border-[#d7dce5] bg-white px-4 text-[14px] font-medium text-[#1a1f2c] transition-colors hover:border-[#b8c0cc] hover:bg-[#f7f8fa]";
+
 export function CookieConsent() {
+  const titleId = useId();
+  const preferencesRef = useRef<HTMLDivElement>(null);
+  const [isPrimaryMount, setIsPrimaryMount] = useState(false);
+  const [portalEl, setPortalEl] = useState<HTMLElement | null>(null);
   const [showBanner, setShowBanner] = useState(false);
   const [showPreferences, setShowPreferences] = useState(false);
   const [preferences, setPreferences] = useState<PreferenceState>({
@@ -98,6 +94,16 @@ export function CookieConsent() {
     analytics: false,
     marketing: false,
   });
+
+  const syncPreferencesFromStorage = useCallback(() => {
+    const stored = readCookieConsent();
+    if (!stored) return;
+    setPreferences({
+      functional: stored.functional,
+      analytics: stored.analytics,
+      marketing: stored.marketing,
+    });
+  }, []);
 
   const closeAll = useCallback(() => {
     setShowPreferences(false);
@@ -108,13 +114,11 @@ export function CookieConsent() {
     setShowBanner(false);
   }, []);
 
-  const applyConsent = useCallback(
-    (next: PreferenceState) => {
-      saveCookieConsent(next);
-      closeAll();
-    },
-    [closeAll],
-  );
+  const applyConsent = useCallback((next: PreferenceState) => {
+    saveCookieConsent(next);
+    setShowPreferences(false);
+    setShowBanner(false);
+  }, []);
 
   const acceptAll = useCallback(() => {
     applyConsent({
@@ -136,127 +140,167 @@ export function CookieConsent() {
     applyConsent(preferences);
   }, [applyConsent, preferences]);
 
-  useEffect(() => {
-    if (!hasStoredConsent()) {
-      setShowBanner(true);
-      return;
-    }
-
-    const stored = readCookieConsent();
-    if (stored) {
-      setPreferences({
-        functional: stored.functional,
-        analytics: stored.analytics,
-        marketing: stored.marketing,
-      });
-    }
-  }, []);
+  const openPreferences = useCallback(() => {
+    syncPreferencesFromStorage();
+    setShowPreferences(true);
+    setShowBanner(false);
+  }, [syncPreferencesFromStorage]);
 
   useEffect(() => {
-    const handleOpen = () => {
-      const stored = readCookieConsent();
-      if (stored) {
-        setPreferences({
-          functional: stored.functional,
-          analytics: stored.analytics,
-          marketing: stored.marketing,
-        });
+    activeCookieConsentMounts += 1;
+    const primary = activeCookieConsentMounts === 1;
+    setIsPrimaryMount(primary);
+
+    if (!primary) {
+      return () => {
+        activeCookieConsentMounts = Math.max(0, activeCookieConsentMounts - 1);
+      };
+    }
+
+    setPortalEl(document.body);
+
+    const reveal = () => {
+      if (hasStoredConsent()) {
+        syncPreferencesFromStorage();
+        setShowBanner(false);
+        return;
       }
-      setShowPreferences(true);
-      setShowBanner(false);
+      setShowBanner(true);
     };
 
+    reveal();
+    // Backup tick — ensures reveal still runs if the first pass races hydration.
+    const timeoutId = window.setTimeout(reveal, 0);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      activeCookieConsentMounts = Math.max(0, activeCookieConsentMounts - 1);
+    };
+  }, [syncPreferencesFromStorage]);
+
+  useEffect(() => {
+    if (!isPrimaryMount) return;
+    const handleOpen = () => openPreferences();
     window.addEventListener(COOKIE_CONSENT_OPEN_EVENT, handleOpen);
     return () => window.removeEventListener(COOKIE_CONSENT_OPEN_EVENT, handleOpen);
-  }, []);
+  }, [isPrimaryMount, openPreferences]);
 
   useEffect(() => {
-    const handleUpdated = () => {
-      const stored = readCookieConsent();
-      if (stored) {
-        setPreferences({
-          functional: stored.functional,
-          analytics: stored.analytics,
-          marketing: stored.marketing,
-        });
+    if (!isPrimaryMount) return;
+    const handleUpdated = () => syncPreferencesFromStorage();
+    window.addEventListener(COOKIE_CONSENT_EVENT, handleUpdated);
+    return () => window.removeEventListener(COOKIE_CONSENT_EVENT, handleUpdated);
+  }, [isPrimaryMount, syncPreferencesFromStorage]);
+
+  useEffect(() => {
+    if (!isPrimaryMount || !showPreferences) return;
+
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const dialog = preferencesRef.current;
+    const focusable = dialog?.querySelector<HTMLElement>(
+      'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+    );
+    focusable?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeAll();
       }
     };
 
-    window.addEventListener(COOKIE_CONSENT_EVENT, handleUpdated);
-    return () => window.removeEventListener(COOKIE_CONSENT_EVENT, handleUpdated);
-  }, []);
+    document.addEventListener("keydown", onKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
-  if (!showBanner && !showPreferences) return null;
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus?.();
+    };
+  }, [isPrimaryMount, showPreferences, closeAll]);
 
-  return (
+  if (!isPrimaryMount || !portalEl || (!showBanner && !showPreferences)) {
+    return null;
+  }
+
+  return createPortal(
     <>
       {showBanner ? (
         <div
+          data-testid="cookie-consent-banner"
           role="dialog"
+          aria-modal="false"
+          aria-labelledby={titleId}
           aria-label="Cookie consent"
-          className="fixed bottom-4 left-4 z-[100] w-[calc(100%-2rem)] max-w-[420px] rounded-xl border border-[#e4e7ec] bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.08)] max-[480px]:bottom-[max(1rem,env(safe-area-inset-bottom))] max-[480px]:left-1/2 max-[480px]:w-[calc(100%-1.5rem)] max-[480px]:-translate-x-1/2 sm:bottom-6 sm:left-6 sm:w-[calc(100%-2rem)] sm:translate-x-0 sm:p-6"
-        >
-          <div className="flex gap-3">
-            <InfoIcon />
-            <p className="text-[14px] leading-relaxed text-[#1a1f2c]">
-              We use essential cookies and local storage to run the site and
-              remember your preferences. Read our{" "}
-              <Link
-                href={LEGAL_ROUTES.cookies}
-                className="underline underline-offset-2 hover:text-[#0a0a0a]"
+          className="fixed inset-x-0 bottom-0 z-[9999] border-t border-[#e4e7ec] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(15,23,42,0.12)] sm:p-5 sm:pb-5"        >
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+            <div className="min-w-0 flex-1">
+              <p
+                id={titleId}
+                className="text-[15px] font-semibold tracking-[-0.01em] text-[#0a0a0a]"
               >
-                cookie policy
-              </Link>{" "}
-              or{" "}
+                We value your privacy
+              </p>
+              <p className="mt-1 text-[14px] leading-relaxed text-[#5f6b7a]">
+                We use essential cookies and local storage to run the site and
+                remember your choices. Optional cookies stay off until you opt
+                in. Read our{" "}
+                <Link
+                  href={LEGAL_ROUTES.cookies}
+                  className="font-medium text-[#1a1f2c] underline underline-offset-2 hover:text-[#0a0a0a]"
+                >
+                  cookie policy
+                </Link>
+                .
+              </p>
+            </div>
+
+            <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row sm:items-center">
               <button
                 type="button"
-                onClick={() => {
-                  setShowPreferences(true);
-                  setShowBanner(false);
-                }}
-                className="underline underline-offset-2 hover:text-[#0a0a0a]"
+                onClick={acceptAll}
+                className={`${brandSolidButtonClassName} h-11 px-5 text-[14px]`}
               >
-                manage cookies
+                Accept all
               </button>
-              .
-            </p>
-          </div>
-
-          <div className="mt-5 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={acceptAll}
-              className="rounded-lg border border-[#d7dce5] px-4 py-2 text-[14px] font-medium text-[#1a1f2c] transition-colors hover:border-[#b8c0cc] hover:bg-[#f7f8fa]"
-            >
-              Accept all
-            </button>
-            <button
-              type="button"
-              onClick={rejectAll}
-              className="rounded-lg border border-[#d7dce5] px-4 py-2 text-[14px] font-medium text-[#1a1f2c] transition-colors hover:border-[#b8c0cc] hover:bg-[#f7f8fa]"
-            >
-              Reject all
-            </button>
+              <button
+                type="button"
+                onClick={rejectAll}
+                className={secondaryButtonClassName}
+              >
+                Reject all
+              </button>
+              <button
+                type="button"
+                onClick={openPreferences}
+                className={secondaryButtonClassName}
+              >
+                Manage cookies
+              </button>
+            </div>
           </div>
         </div>
       ) : null}
 
       {showPreferences ? (
-        <div className="fixed inset-0 z-[110] flex items-end justify-start p-4 sm:items-center sm:justify-center sm:p-6">
+        <div className="fixed inset-0 z-[10000] flex items-end justify-center p-4 sm:items-center sm:p-6">
           <button
             type="button"
             aria-label="Close cookie preferences"
-            className="absolute inset-0 bg-[#0a0a0a]/30"
+            className="absolute inset-0 bg-[#0a0a0a]/35"
             onClick={closeAll}
           />
           <div
+            ref={preferencesRef}
             role="dialog"
+            aria-modal="true"
             aria-labelledby="cookie-preferences-title"
-            className="relative w-full max-w-[480px] rounded-xl border border-[#e4e7ec] bg-white p-6 shadow-[0_20px_50px_rgba(15,23,42,0.16)]"
+            className="relative w-full max-w-[480px] rounded-2xl border border-[#e4e7ec] bg-white p-6 shadow-[0_20px_50px_rgba(15,23,42,0.18)]"
           >
             <h2
               id="cookie-preferences-title"
-              className="text-[18px] font-semibold text-[#0a0a0a]"
+              className="text-[18px] font-semibold tracking-[-0.02em] text-[#0a0a0a]"
             >
               Manage cookies
             </h2>
@@ -266,8 +310,8 @@ export function CookieConsent() {
               to work.
             </p>
 
-            <div className="mt-5 space-y-4">
-              <div className="flex items-start justify-between gap-4 rounded-lg border border-[#eef1f5] p-4">
+            <div className="mt-5 space-y-3">
+              <div className="flex items-start justify-between gap-4 rounded-xl border border-[#eef1f5] bg-[#fafbfc] p-4">
                 <div>
                   <p className="text-[14px] font-medium text-[#0a0a0a]">
                     Strictly necessary
@@ -288,7 +332,7 @@ export function CookieConsent() {
               {preferenceOptions.map((option) => (
                 <div
                   key={option.key}
-                  className="flex items-start justify-between gap-4 rounded-lg border border-[#eef1f5] p-4"
+                  className="flex items-start justify-between gap-4 rounded-xl border border-[#eef1f5] p-4"
                 >
                   <div>
                     <p className="text-[14px] font-medium text-[#0a0a0a]">
@@ -312,25 +356,25 @@ export function CookieConsent() {
               ))}
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
               <button
                 type="button"
                 onClick={savePreferences}
-                className="rounded-lg border border-[#d7dce5] px-4 py-2 text-[14px] font-medium text-[#1a1f2c] transition-colors hover:border-[#b8c0cc] hover:bg-[#f7f8fa]"
+                className={`${brandSolidButtonClassName} h-11 px-5 text-[14px]`}
               >
                 Save preferences
               </button>
               <button
                 type="button"
                 onClick={acceptAll}
-                className="rounded-lg border border-[#d7dce5] px-4 py-2 text-[14px] font-medium text-[#1a1f2c] transition-colors hover:border-[#b8c0cc] hover:bg-[#f7f8fa]"
+                className={secondaryButtonClassName}
               >
                 Accept all
               </button>
               <button
                 type="button"
                 onClick={rejectAll}
-                className="rounded-lg border border-[#d7dce5] px-4 py-2 text-[14px] font-medium text-[#1a1f2c] transition-colors hover:border-[#b8c0cc] hover:bg-[#f7f8fa]"
+                className={secondaryButtonClassName}
               >
                 Reject all
               </button>
@@ -340,7 +384,7 @@ export function CookieConsent() {
               Learn more in our{" "}
               <Link
                 href={LEGAL_ROUTES.cookies}
-                className="underline underline-offset-2 hover:text-[#0a0a0a]"
+                className="font-medium text-[#1a1f2c] underline underline-offset-2 hover:text-[#0a0a0a]"
               >
                 Cookie Policy
               </Link>
@@ -349,6 +393,7 @@ export function CookieConsent() {
           </div>
         </div>
       ) : null}
-    </>
+    </>,
+    portalEl,
   );
 }

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { subscriptionIdFromInvoice } from "@/lib/stripe-invoice";
-import { planFromStripePriceId } from "@/lib/stripe-plans";
+import { isLifetimePlan, planFromStripePriceId } from "@/lib/stripe-plans";
 import {
   recordCheckoutSessionPayment,
   recordInvoicePayment,
@@ -11,6 +11,17 @@ import {
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export const runtime = "nodejs";
+
+async function getProfilePlan(userId: string): Promise<string | null> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return null;
+  const { data } = await supabase
+    .from("profiles")
+    .select("plan")
+    .eq("id", userId)
+    .maybeSingle();
+  return data?.plan ?? null;
+}
 
 async function setUserPlan(
   userId: string,
@@ -22,6 +33,14 @@ async function setUserPlan(
   if (!supabase) {
     console.error("[stripe] Supabase admin not configured");
     return;
+  }
+
+  // Never overwrite a lifetime entitlement with a free/subscription downgrade.
+  if (plan === "free" || plan === "pro") {
+    const existing = await getProfilePlan(userId);
+    if (isLifetimePlan(existing)) {
+      return;
+    }
   }
 
   const { error } = await supabase
@@ -56,6 +75,8 @@ async function syncSubscriptionPlan(_stripe: Stripe, sub: Stripe.Subscription) {
       sub.id,
     );
   } else {
+    const existing = await getProfilePlan(userId);
+    if (isLifetimePlan(existing)) return;
     await setUserPlan(userId, "free", null, null);
   }
 }
@@ -87,7 +108,10 @@ export async function POST(request: Request) {
         const session = event.data.object as Stripe.Checkout.Session;
         const userId =
           userIdFromMeta(session.metadata) ?? session.client_reference_id ?? null;
-        const plan = session.metadata?.plan ?? "pro";
+        const plan =
+          session.mode === "payment"
+            ? session.metadata?.plan ?? "lifetime"
+            : session.metadata?.plan ?? "pro";
         await recordCheckoutSessionPayment(session, event.type, event.id, stripe);
         if (userId) {
           await setUserPlan(
@@ -142,7 +166,12 @@ export async function POST(request: Request) {
         const sub = await stripe.subscriptions.retrieve(subscriptionId);
         if (sub.status !== "active" && sub.status !== "trialing") {
           const userId = userIdFromMeta(sub.metadata);
-          if (userId) await setUserPlan(userId, "free", null, null);
+          if (userId) {
+            const existing = await getProfilePlan(userId);
+            if (!isLifetimePlan(existing)) {
+              await setUserPlan(userId, "free", null, null);
+            }
+          }
         }
         break;
       }
