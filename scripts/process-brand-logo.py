@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract Replii brand assets from the source wordmark (black-on-black PNG)."""
+"""Extract Landed brand assets from the source wordmark (black-on-black PNG)."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ WHITE_LUMINANCE = 180
 
 
 def default_source() -> Path:
-    env = os.environ.get("REPLII_LOGO_SOURCE")
+    env = os.environ.get("LANDED_LOGO_SOURCE")
     if env:
         return Path(env)
     return ROOT / "desktop" / "build" / "logo-source.png"
@@ -43,7 +43,7 @@ def extract_mask_white_on_black(src: Image.Image) -> Image.Image:
 
 
 def default_landing_source() -> Path:
-    env = os.environ.get("REPLII_LANDING_LOGO_SOURCE")
+    env = os.environ.get("LANDED_LANDING_LOGO_SOURCE")
     if env:
         return Path(env)
     return LANDING_SOURCE
@@ -115,20 +115,20 @@ def process(source: Path) -> None:
     icon_light = tint(square_mask(icon_mask), (255, 255, 255))
 
     outputs = {
-        PUBLIC / "replii-wordmark.png": wordmark_dark,
-        PUBLIC / "replii-wordmark-light.png": wordmark_light,
-        PUBLIC / "replii-logo.png": icon_dark,
-        PUBLIC / "replii-mark.png": icon_light,
-        DESKTOP_ASSETS / "replii-wordmark.png": wordmark_dark,
-        DESKTOP_ASSETS / "replii-wordmark-light.png": wordmark_light,
-        DESKTOP_ASSETS / "replii-logo.png": icon_dark,
-        DESKTOP_ASSETS / "replii-mark.png": icon_light,
+        PUBLIC / "landed-wordmark.png": wordmark_dark,
+        PUBLIC / "landed-wordmark-light.png": wordmark_light,
+        PUBLIC / "landed-logo.png": icon_dark,
+        PUBLIC / "landed-mark.png": icon_light,
+        DESKTOP_ASSETS / "landed-wordmark.png": wordmark_dark,
+        DESKTOP_ASSETS / "landed-wordmark-light.png": wordmark_light,
+        DESKTOP_ASSETS / "landed-logo.png": icon_dark,
+        DESKTOP_ASSETS / "landed-mark.png": icon_light,
     }
 
-    print(f"[replii] Processing brand logo from {source}")
+    print(f"[landed] Processing brand logo from {source}")
     for path, image in outputs.items():
         save_png(image, path)
-    print("[replii] Skipped icon-source.png — app icon is managed separately")
+    print("[landed] Skipped icon-source.png — app icon is managed separately")
 
 
 def process_landing(source: Path) -> Image.Image:
@@ -148,10 +148,10 @@ def main() -> None:
     landing_source = default_landing_source()
     if landing_source.exists():
         landing = process_landing(landing_source)
-        print(f"[replii] Processing landing logo from {landing_source}")
-        save_png(landing, PUBLIC / "replii-landing-logo.png")
+        print(f"[landed] Processing landing logo from {landing_source}")
+        save_png(landing, PUBLIC / "landed-landing-logo.png")
     else:
-        print(f"[replii] Skipping landing logo — source not found: {landing_source}")
+        print(f"[landed] Skipping landing logo — source not found: {landing_source}")
 
 
 if __name__ == "__main__":

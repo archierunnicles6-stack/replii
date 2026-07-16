@@ -5,11 +5,11 @@ import {
   SplitScreenLeft,
   SplitScreenLeftBody,
 } from "../../components/onboarding/SplitScreenLeft";
-import { TryRepliiPreview } from "../../components/onboarding/TryRepliiPreview";
+import { TryLandedPreview } from "../../components/onboarding/TryLandedPreview";
 import { BackButton } from "../../components/ui";
 import { notifyAppStoreChanged, useAppStore } from "../../store/useAppStore";
 
-export function TryRepliiPage() {
+export function TryLandedPage() {
   const navigate = useNavigate();
   const {
     isAuthenticated,
@@ -32,11 +32,11 @@ export function TryRepliiPage() {
   }, [isAuthenticated, onboardingComplete, navigate]);
 
   useEffect(() => {
-    void window.replii?.setDashboardLayout?.("onboarding");
+    void window.landed?.setDashboardLayout?.("onboarding");
   }, []);
 
   useEffect(() => {
-    const unsubShortcut = window.replii?.onShortcutToggle?.(() => {
+    const unsubShortcut = window.landed?.onShortcutToggle?.(() => {
       setOverlayVisible((visible) => !visible);
     });
 
@@ -74,10 +74,10 @@ export function TryRepliiPage() {
           <SplitScreenLeft>
             <SplitScreenLeftBody>
               <h1 className="min-w-0 break-words text-[32px] font-semibold leading-[1.12] tracking-[-0.025em] text-zinc-900">
-                Hide Replii using the following hotkeys
+                Hide Landed using the following hotkeys
               </h1>
               <p className="mt-3 min-w-0 break-words text-[15px] leading-relaxed text-zinc-500">
-                You can open and hide Replii anytime.
+                You can open and hide Landed anytime.
               </p>
 
               <div className="mt-10 flex items-center justify-center gap-4">
@@ -123,7 +123,7 @@ export function TryRepliiPage() {
             </button>
           </SplitScreenLeft>
         }
-        right={<TryRepliiPreview overlayVisible={overlayVisible} />}
+        right={<TryLandedPreview overlayVisible={overlayVisible} />}
       />
     </div>
   );

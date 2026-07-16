@@ -9,11 +9,11 @@ export function useOverlayClickThrough(
 ) {
   useEffect(() => {
     if (!active) {
-      void window.replii?.setIgnoreMouseEvents?.(false);
+      void window.landed?.setIgnoreMouseEvents?.(false);
       return;
     }
 
-    void window.replii?.setIgnoreMouseEvents?.(true, { forward: true });
+    void window.landed?.setIgnoreMouseEvents?.(true, { forward: true });
 
     const isOverZone = (x: number, y: number) => {
       const padding = 16;
@@ -37,13 +37,13 @@ export function useOverlayClickThrough(
       const next = isOverZone(x, y);
       if (next === overZone) return;
       overZone = next;
-      void window.replii?.setIgnoreMouseEvents?.(!next, { forward: true });
+      void window.landed?.setIgnoreMouseEvents?.(!next, { forward: true });
     };
 
     const onMove = (e: MouseEvent) => update(e.clientX, e.clientY);
     const onLeave = () => {
       overZone = false;
-      void window.replii?.setIgnoreMouseEvents?.(true, { forward: true });
+      void window.landed?.setIgnoreMouseEvents?.(true, { forward: true });
     };
 
     window.addEventListener("mousemove", onMove);
@@ -52,7 +52,7 @@ export function useOverlayClickThrough(
     return () => {
       window.removeEventListener("mousemove", onMove);
       document.removeEventListener("mouseleave", onLeave);
-      void window.replii?.setIgnoreMouseEvents?.(false);
+      void window.landed?.setIgnoreMouseEvents?.(false);
     };
   }, [active, topPanelHidden, topPanelRef, controlBarRef]);
 }

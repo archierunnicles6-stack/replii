@@ -77,7 +77,7 @@ export function useFreeOverlayUsageTracker(
   }, [active, clearTicker, plan, tick]);
 
   useEffect(() => {
-    return window.replii?.onVisibility?.((visible) => {
+    return window.landed?.onVisibility?.((visible) => {
       overlayVisibleRef.current = visible;
       updateTicker();
     });

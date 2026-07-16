@@ -34,7 +34,7 @@ export async function apiUrl(path: string): Promise<string> {
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-/** Authenticated JSON POST to the Replii API (OpenAI keys stay server-side). */
+/** Authenticated JSON POST to the Landed API (OpenAI keys stay server-side). */
 export async function apiPostJson<T>(
   path: string,
   body: unknown,

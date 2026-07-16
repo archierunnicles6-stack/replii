@@ -2,8 +2,8 @@
 import CoreAudio
 import Foundation
 
-let repliiMultiName = "Replii Audio"
-let repliiInputName = "Replii Input"
+let landedMultiName = "Landed Audio"
+let landedInputName = "Landed Input"
 
 func statusString(_ status: OSStatus) -> String {
   if let err = SecCopyErrorMessageString(status, nil) as String? {
@@ -155,7 +155,7 @@ let speakers =
   devices.first {
     $0.name.localizedCaseInsensitiveContains("speaker") &&
       !$0.name.localizedCaseInsensitiveContains("multi") &&
-      !$0.name.localizedCaseInsensitiveContains("replii")
+      !$0.name.localizedCaseInsensitiveContains("landed")
   }
 
 let microphone =
@@ -164,7 +164,7 @@ let microphone =
   devices.first {
     $0.name.localizedCaseInsensitiveContains("microphone") &&
       !$0.name.localizedCaseInsensitiveContains("aggregate") &&
-      !$0.name.localizedCaseInsensitiveContains("replii")
+      !$0.name.localizedCaseInsensitiveContains("landed")
   }
 
 guard let speakers else {
@@ -176,44 +176,44 @@ guard let microphone else {
   exit(1)
 }
 
-destroyExisting(name: repliiMultiName, in: devices)
-destroyExisting(name: repliiInputName, in: devices)
+destroyExisting(name: landedMultiName, in: devices)
+destroyExisting(name: landedInputName, in: devices)
 
-let multiUID = "com.replii.audio.multi-\(UUID().uuidString)"
+let multiUID = "com.landed.audio.multi-\(UUID().uuidString)"
 var status = createAggregate(
-  name: repliiMultiName,
+  name: landedMultiName,
   uid: multiUID,
   subUIDs: [speakers.uid, blackhole.uid],
   masterUID: speakers.uid,
   stacked: 1,
 )
 if status != noErr {
-  fputs("ERROR creating Replii Audio: \(statusString(status))\n", stderr)
+  fputs("ERROR creating Landed Audio: \(statusString(status))\n", stderr)
   exit(1)
 }
-print("Created \"\(repliiMultiName)\"")
+print("Created \"\(landedMultiName)\"")
 
-let inputUID = "com.replii.audio.input-\(UUID().uuidString)"
+let inputUID = "com.landed.audio.input-\(UUID().uuidString)"
 status = createAggregate(
-  name: repliiInputName,
+  name: landedInputName,
   uid: inputUID,
   subUIDs: [blackhole.uid, microphone.uid],
   masterUID: blackhole.uid,
   stacked: 0,
 )
 if status != noErr {
-  fputs("ERROR creating Replii Input: \(statusString(status))\n", stderr)
+  fputs("ERROR creating Landed Input: \(statusString(status))\n", stderr)
   exit(1)
 }
-print("Created \"\(repliiInputName)\"")
+print("Created \"\(landedInputName)\"")
 
 let refreshed = listDevices()
-if setDefaultOutput(uid: repliiMultiName, devices: refreshed) {
-  print("Set system output to \"\(repliiMultiName)\"")
+if setDefaultOutput(uid: landedMultiName, devices: refreshed) {
+  print("Set system output to \"\(landedMultiName)\"")
 } else if setDefaultOutput(uid: multiUID, devices: refreshed) {
-  print("Set system output to \"\(repliiMultiName)\"")
+  print("Set system output to \"\(landedMultiName)\"")
 } else {
-  fputs("WARN: Could not set default output automatically. Choose \"Replii Audio\" in System Settings → Sound.\n", stderr)
+  fputs("WARN: Could not set default output automatically. Choose \"Landed Audio\" in System Settings → Sound.\n", stderr)
 }
 
 print("DONE")

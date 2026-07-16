@@ -6,7 +6,7 @@ import {
   OPENAI_MODELS,
   truncateTranscriptForPrompt,
 } from "@/lib/openai-config";
-import type { TranscriptLine } from "@/types/replii";
+import type { TranscriptLine } from "@/types/landed";
 import { requireAiAuth, optionsResponse } from "@/lib/ai-route-guard";
 import { jsonWithCors } from "@/lib/api-cors";
 

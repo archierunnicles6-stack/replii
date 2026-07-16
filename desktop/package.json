@@ -1,14 +1,14 @@
 {
-  "name": "replii-desktop",
+  "name": "landed-desktop",
   "version": "0.1.1",
   "private": true,
-  "description": "Replii — live AI meeting assistant overlay",
+  "description": "Landed — live AI meeting assistant overlay",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "node scripts/prepare-dev-app.mjs && node scripts/dev.mjs",
     "dev:raw": "electron-vite dev",
-    "open-app": "node scripts/open-replii-app.mjs",
-    "open-app:dev": "node scripts/open-replii-app.mjs --dev",
+    "open-app": "node scripts/open-landed-app.mjs",
+    "open-app:dev": "node scripts/open-landed-app.mjs --dev",
     "setup:blackhole": "node scripts/setup-blackhole.mjs",
     "build": "electron-vite build",
     "preview": "electron-vite preview",
@@ -17,7 +17,7 @@
     "package:mac": "node scripts/prepare-ci-build.mjs && node scripts/ensure-icon.mjs && npm run build && electron-builder --mac",
     "package:mac:release": "node scripts/package-mac-release.mjs",
     "package:win": "node scripts/package-win.mjs",
-    "fix:installed": "node scripts/sign-mac-app.mjs /Applications/Replii.app",
+    "fix:installed": "node scripts/sign-mac-app.mjs /Applications/Landed.app",
     "test:audio": "node scripts/test-audio-suggestions.mjs"
   },
   "dependencies": {
@@ -43,8 +43,8 @@
     "vite": "^5.4.11"
   },
   "build": {
-    "appId": "com.replii.app",
-    "productName": "Replii",
+    "appId": "com.landed.app",
+    "productName": "Landed",
     "afterPack": "./scripts/after-pack.mjs",
     "win": {
       "icon": "build/icon.ico",
@@ -57,20 +57,20 @@
           ]
         }
       ],
-      "artifactName": "Replii-Setup.${ext}"
+      "artifactName": "Landed-Setup.${ext}"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Replii",
+      "shortcutName": "Landed",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "installerHeaderIcon": "build/icon.ico"
     },
     "mac": {
-      "artifactName": "Replii.${ext}",
+      "artifactName": "Landed.${ext}",
       "category": "public.app-category.productivity",
       "icon": "build/icon.png",
       "hardenedRuntime": true,
@@ -79,8 +79,8 @@
       "entitlementsInherit": "build/entitlements.mac.plist",
       "notarize": false,
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "Replii needs microphone access to transcribe your voice during sales calls.",
-        "NSScreenCaptureDescription": "Replii uses Screen Recording to capture call audio from Zoom, Meet, or Teams. Replii does not view or record your screen."
+        "NSMicrophoneUsageDescription": "Landed needs microphone access to transcribe your voice during interviews.",
+        "NSScreenCaptureDescription": "Landed uses Screen Recording to capture call audio from Zoom, Meet, or Teams. Landed does not view or record your screen."
       },
       "target": [
         "dmg",
@@ -88,7 +88,7 @@
       ]
     },
     "dmg": {
-      "title": "Replii",
+      "title": "Landed",
       "contents": [
         {
           "x": 130,
@@ -104,13 +104,13 @@
           "x": 130,
           "y": 360,
           "type": "file",
-          "path": "build/Install Replii.command"
+          "path": "build/Install Landed.command"
         },
         {
           "x": 410,
           "y": 360,
           "type": "file",
-          "path": "build/Open Replii.command"
+          "path": "build/Open Landed.command"
         }
       ]
     },

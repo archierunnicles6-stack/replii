@@ -4,8 +4,8 @@ import { LEGAL, LEGAL_ROUTES } from "@/content/legal/config";
 import { termsSections } from "@/content/legal/terms-sections";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — Replii",
-  description: `Terms of Service for ${LEGAL.productName}, the live AI sales coach.`,
+  title: "Terms of Service — Landed",
+  description: `Terms of Service for ${LEGAL.productName}, the live AI interview coach.`,
 };
 
 export default function TermsPage() {

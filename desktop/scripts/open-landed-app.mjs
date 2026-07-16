@@ -6,9 +6,9 @@ import { signMacApp } from "./sign-mac-app.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const desktopRoot = path.join(__dirname, "..");
-const installedApp = "/Applications/Replii.app";
-const devApp = path.join(desktopRoot, ".replii-dev", "Replii.app");
-const DEV_BUNDLE_ID = "com.replii.app.dev";
+const installedApp = "/Applications/Landed.app";
+const devApp = path.join(desktopRoot, ".landed-dev", "Landed.app");
+const DEV_BUNDLE_ID = "com.landed.app.dev";
 
 const useDev = process.argv.includes("--dev");
 const appPath = useDev ? devApp : installedApp;
@@ -40,7 +40,7 @@ function activateDevApp() {
 function killDevElectron() {
   try {
     execSync(
-      'pkill -f "desktop/.replii-dev/Replii" 2>/dev/null || pkill -f "desktop/.replii-dev/Electron" 2>/dev/null || true',
+      'pkill -f "desktop/.landed-dev/Landed" 2>/dev/null || pkill -f "desktop/.landed-dev/Electron" 2>/dev/null || true',
       { stdio: "ignore", shell: true },
     );
   } catch {
@@ -50,10 +50,10 @@ function killDevElectron() {
 
 if (!existsSync(appPath)) {
   if (useDev) {
-    console.error("[replii] Run npm run dev first to build .replii-dev/Replii.app");
+    console.error("[landed] Run npm run dev first to build .landed-dev/Landed.app");
   } else {
     console.error(
-      "[replii] Install Replii first: npm run package && cp -R release/mac-arm64/Replii.app /Applications/",
+      "[landed] Install Landed first: npm run package && cp -R release/mac-arm64/Landed.app /Applications/",
     );
   }
   process.exit(1);
@@ -62,12 +62,12 @@ if (!existsSync(appPath)) {
 if (useDev) {
   if (isDevServerRunning() && isDevElectronRunning()) {
     activateDevApp();
-    console.log("[replii] Brought dev Replii to front (dev server already running).");
+    console.log("[landed] Brought dev Landed to front (dev server already running).");
     process.exit(0);
   }
 
   if (!isDevServerRunning()) {
-    console.log("[replii] Starting dev server…");
+    console.log("[landed] Starting dev server…");
     const env = { ...process.env };
     delete env.ELECTRON_RUN_AS_NODE;
     const child = spawn("npm", ["run", "dev"], {
@@ -82,7 +82,7 @@ if (useDev) {
   }
 
   console.error(
-    "[replii] Dev server is running but the app window closed — restart with: npm run dev",
+    "[landed] Dev server is running but the app window closed — restart with: npm run dev",
   );
   process.exit(1);
 }
@@ -95,5 +95,5 @@ signMacApp(appPath);
 spawn("open", ["-a", appPath], { stdio: "inherit" });
 
 console.log(
-  "[replii] Opened /Applications/Replii.app — grant permissions to Replii in System Settings.",
+  "[landed] Opened /Applications/Landed.app — grant permissions to Landed in System Settings.",
 );

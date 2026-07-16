@@ -14,13 +14,13 @@ const PERMISSION_COPY: Record<
   accessibility: {
     title: "Accessibility",
     description:
-      "Lets Replii appear on any call with one hotkey and control the overlay.",
+      "Lets Landed appear on any call with one hotkey and control the overlay.",
     settingsLabel: "Open Accessibility Settings",
   },
   microphone: {
     title: "Microphone",
     description:
-      "Replii listens to your calls to coach you in real time. Audio stays on your device.",
+      "Landed listens to your calls to coach you in real time. Audio stays on your device.",
     settingsLabel: "Open Microphone Settings",
   },
 };
@@ -45,8 +45,8 @@ export function SessionPermissionsModal() {
     const onFocus = () => void refresh();
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onFocus);
-    const unsub = window.replii?.onPermissionsChanged?.(onFocus);
-    const unsubMic = window.replii?.onMicGranted?.(onFocus);
+    const unsub = window.landed?.onPermissionsChanged?.(onFocus);
+    const unsubMic = window.landed?.onMicGranted?.(onFocus);
     const id = window.setInterval(() => void refresh(), 1500);
 
     return () => {
@@ -61,9 +61,9 @@ export function SessionPermissionsModal() {
   const openSettings = async (key: SessionPermissionKey) => {
     setOpening(key);
     try {
-      await window.replii?.openPermissionSettings?.(key);
+      await window.landed?.openPermissionSettings?.(key);
       if (key === "microphone") {
-        await window.replii?.ensureMicrophone?.();
+        await window.landed?.ensureMicrophone?.();
       }
       window.setTimeout(() => void refresh(), 400);
       window.setTimeout(() => void refresh(), 1200);
@@ -112,10 +112,10 @@ export function SessionPermissionsModal() {
           id="session-permissions-title"
           className="pr-8 text-[20px] font-semibold tracking-tight text-zinc-900"
         >
-          Allow Replii on your Mac
+          Allow Landed on your Mac
         </h2>
         <p className="mt-2 text-[14px] leading-relaxed text-zinc-500">
-          macOS needs a couple of permissions before Replii can join your calls.
+          macOS needs a couple of permissions before Landed can join your calls.
         </p>
 
         <ul className="mt-5 space-y-4">
@@ -180,7 +180,7 @@ export function SessionPermissionsModal() {
             onClick={() => void handleStart()}
             className="flex h-10 flex-1 items-center justify-center rounded-full bg-gradient-to-b from-[#5aa7f9] to-[#3b82f6] text-[14px] font-medium text-white shadow-[0_2px_10px_rgba(59,130,246,0.35)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {busy ? "Starting…" : "Start Replii"}
+            {busy ? "Starting…" : "Start Landed"}
           </button>
         </div>
       </div>

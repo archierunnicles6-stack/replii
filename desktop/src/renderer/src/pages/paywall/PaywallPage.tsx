@@ -34,7 +34,7 @@ export function PaywallPage() {
   useBillingSync();
 
   useEffect(() => {
-    void window.replii?.setDashboardLayout?.("paywall");
+    void window.landed?.setDashboardLayout?.("paywall");
   }, []);
 
   useEffect(() => {

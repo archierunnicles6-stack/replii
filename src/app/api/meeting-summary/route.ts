@@ -6,13 +6,13 @@ import {
 } from "@/lib/openai-config";
 import { requireAiAuth, optionsResponse } from "@/lib/ai-route-guard";
 import { jsonWithCors } from "@/lib/api-cors";
-import type { TranscriptLine } from "@/types/replii";
+import type { TranscriptLine } from "@/types/landed";
 
 export function OPTIONS(request: Request) {
   return optionsResponse(request);
 }
 
-/** Structured post-call meeting summary for the desktop app. */
+/** Structured post-interview meeting summary for the desktop app. */
 export async function POST(request: Request) {
   const auth = await requireAiAuth(request, "ai-meeting-summary", 20);
   if (!auth.ok) return auth.response;
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     const fullTranscript = truncateTranscriptForPrompt(transcript);
     const system =
       body.systemPrompt?.trim() ||
-      "You are Replii, an AI meeting assistant. Produce clean, structured post-meeting summaries.";
+      "You are Landed, an AI meeting assistant. Produce clean, structured post-meeting summaries.";
     const outputLanguage = body.outputLanguage?.trim();
 
     const userPrompt = `Analyze this meeting transcript and return a structured summary.

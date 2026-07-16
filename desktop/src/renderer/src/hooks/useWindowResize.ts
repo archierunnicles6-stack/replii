@@ -24,8 +24,8 @@ export function useWindowResize(
       }
 
       lastSize.current = { width: roundedW, height: roundedH };
-      void window.replii?.resize(roundedW, roundedH).then(() => {
-        window.replii?.ready?.();
+      void window.landed?.resize(roundedW, roundedH).then(() => {
+        window.landed?.ready?.();
       });
     };
 

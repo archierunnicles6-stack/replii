@@ -45,8 +45,8 @@ async function parseBillingJsonResponse(
 }
 
 async function openCheckoutUrl(url: string): Promise<void> {
-  if (window.replii?.openExternal) {
-    await window.replii.openExternal(url);
+  if (window.landed?.openExternal) {
+    await window.landed.openExternal(url);
     return;
   }
   window.open(url, "_blank", "noopener,noreferrer");

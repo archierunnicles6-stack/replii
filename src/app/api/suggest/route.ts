@@ -9,7 +9,7 @@ import {
   OPENAI_MODELS,
   formatRecentTranscript,
 } from "@/lib/openai-config";
-import type { RepliiSuggestion, TranscriptLine } from "@/types/replii";
+import type { LandedSuggestion, TranscriptLine } from "@/types/landed";
 import { requireAiAuth, optionsResponse } from "@/lib/ai-route-guard";
 import { jsonWithCors } from "@/lib/api-cors";
 
@@ -29,18 +29,18 @@ export async function POST(request: Request) {
 
   try {
     const body = (await request.json()) as {
-      prospectText?: string;
+      interviewerText?: string;
       transcript?: TranscriptLine[];
       product?: string;
       objections?: string;
       coachingContext?: string;
     };
 
-    const prospectText = body.prospectText?.trim();
-    if (!prospectText) {
+    const interviewerText = body.interviewerText?.trim();
+    if (!interviewerText) {
       return jsonWithCors(
         request,
-        { error: "prospectText is required" },
+        { error: "interviewerText is required" },
         { status: 400 },
       );
     }
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
         { role: "system", content: systemPrompt },
         {
           role: "user",
-          content: `Recent conversation:\n${recentTranscript}\n\nProspect just said: "${prospectText}"\n\nWhat should the rep say?`,
+          content: `Recent conversation:\n${recentTranscript}\n\nInterviewer just said: "${interviewerText}"\n\nWhat should the rep say?`,
         },
       ],
     });
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
       return jsonWithCors(request, { error: "Empty model response" }, { status: 502 });
     }
 
-    const parsed = JSON.parse(raw) as Partial<RepliiSuggestion>;
+    const parsed = JSON.parse(raw) as Partial<LandedSuggestion>;
     if (!parsed.suggestion?.trim()) {
       return jsonWithCors(
         request,
@@ -84,7 +84,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const result: RepliiSuggestion = {
+    const result: LandedSuggestion = {
       suggestion: parsed.suggestion.trim(),
       health: Math.max(0, Math.min(100, parsed.health ?? 50)),
       talkRatio: Math.max(

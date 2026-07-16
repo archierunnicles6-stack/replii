@@ -51,10 +51,10 @@ if (useP12) {
 } else if (useKeychain) {
   delete process.env.CSC_LINK;
   delete process.env.CSC_KEY_PASSWORD;
-  console.log("[replii] Using Developer ID certificate from Keychain (no .p12 needed).\n");
+  console.log("[landed] Using Developer ID certificate from Keychain (no .p12 needed).\n");
 } else if (existsSync(process.env.CSC_LINK?.trim() ?? "")) {
-  console.error("[replii] .p12 found but CSC_KEY_PASSWORD is wrong or missing.");
-  console.error("[replii] Fix CSC_KEY_PASSWORD in .release-secrets.local, or re-export from Keychain.\n");
+  console.error("[landed] .p12 found but CSC_KEY_PASSWORD is wrong or missing.");
+  console.error("[landed] Fix CSC_KEY_PASSWORD in .release-secrets.local, or re-export from Keychain.\n");
 }
 
 const required = [
@@ -71,7 +71,7 @@ if (useP12) {
 
 const missing = required.filter(([key]) => !process.env[key]?.trim());
 if (missing.length) {
-  console.error("[replii] Missing release signing secrets.\n");
+  console.error("[landed] Missing release signing secrets.\n");
   console.error("Edit desktop/.release-secrets.local and fill in the empty password lines, then save.\n");
   for (const [key, hint] of missing) {
     console.error(`  ${key}  — ${hint}`);
@@ -81,12 +81,12 @@ if (missing.length) {
 
 const p12 = process.env.CSC_LINK?.trim();
 if (useP12 && p12 && !existsSync(p12)) {
-  console.error(`[replii] Certificate file not found: ${p12}`);
-  console.error("[replii] Check CSC_LINK in .release-secrets.local (Desktop filename may differ).");
+  console.error(`[landed] Certificate file not found: ${p12}`);
+  console.error("[landed] Check CSC_LINK in .release-secrets.local (Desktop filename may differ).");
   process.exit(1);
 }
 
-console.log("[replii] Building signed + notarized Replii.dmg (secrets stay local — not committed).\n");
+console.log("[landed] Building signed + notarized Landed.dmg (secrets stay local — not committed).\n");
 
 const prepare = spawnSync("node", ["scripts/prepare-ci-build.mjs"], {
   cwd: desktopRoot,
@@ -118,7 +118,7 @@ const result = spawnSync(
     stdio: "inherit",
     env: {
       ...process.env,
-      REPLII_RELEASE_SIGN: "1",
+      LANDED_RELEASE_SIGN: "1",
       CSC_IDENTITY_AUTO_DISCOVERY: "true",
     },
     shell: true,

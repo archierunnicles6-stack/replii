@@ -1,4 +1,4 @@
-export type Speaker = "You" | "Prospect" | "Other";
+export type Speaker = "You" | "Interviewer" | "Other";
 
 export interface TranscriptLine {
   id: string;
@@ -7,7 +7,7 @@ export interface TranscriptLine {
   timestamp: number;
 }
 
-export interface RepliiSuggestion {
+export interface LandedSuggestion {
   suggestion: string;
   health: number;
   talkRatio: number;

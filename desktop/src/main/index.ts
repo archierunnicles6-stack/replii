@@ -35,7 +35,7 @@ function parseEnvFile(contents: string): Record<string, string> {
   return vars;
 }
 
-const DEFAULT_BILLING_API_BASE = "https://replii-lac.vercel.app";
+const DEFAULT_BILLING_API_BASE = "https://landed-lac.vercel.app";
 
 function loadEnvVar(key: string): string | undefined {
   const candidates = [
@@ -87,7 +87,7 @@ function setDockIcon(): void {
   }
 }
 
-app.setName("Replii");
+app.setName("Landed");
 
 // Prevent dev crashes when stdout/stderr pipe closes (EPIPE on console.warn).
 for (const stream of [process.stdout, process.stderr]) {
@@ -98,7 +98,7 @@ for (const stream of [process.stdout, process.stderr]) {
 
 // Dev and packaged builds share the same app name — separate userData so both can run.
 if (isDev) {
-  app.setPath("userData", path.join(app.getPath("appData"), "replii-desktop-dev"));
+  app.setPath("userData", path.join(app.getPath("appData"), "landed-desktop-dev"));
 }
 
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
@@ -106,7 +106,7 @@ if (!gotSingleInstanceLock) {
   app.quit();
 }
 
-/** Desktop OAuth lands here so the browser never needs to open replii:// directly. */
+/** Desktop OAuth lands here so the browser never needs to open landed:// directly. */
 const OAUTH_LOOPBACK_PORT = 42817;
 const OAUTH_LOOPBACK_PATH = "/auth/callback";
 
@@ -120,15 +120,15 @@ function startOAuthLoopbackServer(): void {
     }
 
     const suffix = url.slice(OAUTH_LOOPBACK_PATH.length);
-    handleDeepLink(`replii://auth/callback${suffix}`);
+    handleDeepLink(`landed://auth/callback${suffix}`);
 
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     res.end(`<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Signed in — Replii</title></head>
+<head><meta charset="utf-8"><title>Signed in — Landed</title></head>
 <body style="font-family:system-ui,sans-serif;text-align:center;padding:48px 24px;color:#18181b">
   <h1 style="font-size:24px;font-weight:600">Signed in</h1>
-  <p style="margin-top:12px;color:#52525b">Return to Replii — you can close this tab.</p>
+  <p style="margin-top:12px;color:#52525b">Return to Landed — you can close this tab.</p>
 </body>
 </html>`);
   });
@@ -136,29 +136,29 @@ function startOAuthLoopbackServer(): void {
   server.on("error", (err: NodeJS.ErrnoException) => {
     if (err.code === "EADDRINUSE") {
       console.warn(
-        `[replii] OAuth loopback :${OAUTH_LOOPBACK_PORT} in use — restart Replii if Google sign-in fails`,
+        `[landed] OAuth loopback :${OAUTH_LOOPBACK_PORT} in use — restart Landed if Google sign-in fails`,
       );
       return;
     }
-    console.error("[replii] OAuth loopback server error:", err);
+    console.error("[landed] OAuth loopback server error:", err);
   });
 
   server.listen(OAUTH_LOOPBACK_PORT, "127.0.0.1", () => {
     console.log(
-      `[replii] OAuth callback http://127.0.0.1:${OAUTH_LOOPBACK_PORT}${OAUTH_LOOPBACK_PATH}`,
+      `[landed] OAuth callback http://127.0.0.1:${OAUTH_LOOPBACK_PORT}${OAUTH_LOOPBACK_PATH}`,
     );
   });
 }
 
-// Register custom protocol for OAuth callbacks (replii://auth/callback)
+// Register custom protocol for OAuth callbacks (landed://auth/callback)
 if (process.defaultApp) {
   if (process.argv.length >= 2) {
-    app.setAsDefaultProtocolClient("replii", process.execPath, [
+    app.setAsDefaultProtocolClient("landed", process.execPath, [
       path.resolve(process.argv[1] ?? ""),
     ]);
   }
 } else {
-  app.setAsDefaultProtocolClient("replii");
+  app.setAsDefaultProtocolClient("landed");
 }
 
 let dashboardWindow: BrowserWindow | null = null;
@@ -248,23 +248,23 @@ function consumeCallAudioSetupFlag(): boolean {
   return true;
 }
 
-function runRepliiAudioSetup(): boolean {
+function runLandedAudioSetup(): boolean {
   if (process.platform !== "darwin") return true;
 
   const candidates = [
-    path.join(app.getAppPath(), "scripts/setup-replii-audio.swift"),
-    path.join(__dirname, "../../scripts/setup-replii-audio.swift"),
+    path.join(app.getAppPath(), "scripts/setup-landed-audio.swift"),
+    path.join(__dirname, "../../scripts/setup-landed-audio.swift"),
   ];
   const scriptPath = candidates.find((p) => fs.existsSync(p));
   if (!scriptPath) return false;
 
   const result = spawnSync("swift", [scriptPath], { encoding: "utf8" });
   if (result.status === 0) {
-    console.log("[replii] Audio routing ready");
+    console.log("[landed] Audio routing ready");
     return true;
   }
 
-  console.warn("[replii] Audio setup:", result.stderr || result.stdout);
+  console.warn("[landed] Audio setup:", result.stderr || result.stdout);
   return false;
 }
 
@@ -279,7 +279,7 @@ function getRendererUrl(route: string): string {
   return getRendererIndexPath();
 }
 
-function bindWindowTitle(win: BrowserWindow, title = "Replii"): void {
+function bindWindowTitle(win: BrowserWindow, title = "Landed"): void {
   win.setTitle(title);
   win.on("page-title-updated", (event) => {
     event.preventDefault();
@@ -321,7 +321,7 @@ function createDashboardWindow(): void {
     height: 660,
     minWidth: 800,
     minHeight: 560,
-    title: "Replii",
+    title: "Landed",
     ...(process.platform === "darwin"
       ? {
           titleBarStyle: "hiddenInset" as const,
@@ -355,7 +355,7 @@ function createDashboardWindow(): void {
   loadRoute(dashboardWindow, "/");
 
   dashboardWindow.webContents.on("did-fail-load", (_event, code, description, url) => {
-    console.error("[replii] Dashboard failed to load:", code, description, url);
+    console.error("[landed] Dashboard failed to load:", code, description, url);
   });
 
   dashboardWindow.webContents.on("before-input-event", (_event, input) => {
@@ -473,7 +473,7 @@ function revealOverlay(): void {
   }
   overlayWindow.showInactive();
   isOverlayHidden = false;
-  overlayWindow.webContents.send("replii:visibility", true);
+  overlayWindow.webContents.send("landed:visibility", true);
 }
 
 function showOverlay(): void {
@@ -499,7 +499,7 @@ function showOverlay(): void {
 function hideOverlay(): void {
   overlayWindow?.hide();
   isOverlayHidden = true;
-  overlayWindow?.webContents.send("replii:visibility", false);
+  overlayWindow?.webContents.send("landed:visibility", false);
 }
 
 function closeOverlay(): void {
@@ -515,10 +515,10 @@ function handleHideShowShortcut(): void {
   if (now - lastHideShowShortcutAt < 120) return;
   lastHideShowShortcutAt = now;
 
-  dashboardWindow?.webContents.send("replii:shortcut-toggle");
+  dashboardWindow?.webContents.send("landed:shortcut-toggle");
 
   if (!overlayWindow || !sessionActive) return;
-  overlayWindow.webContents.send("replii:shortcut-toggle");
+  overlayWindow.webContents.send("landed:shortcut-toggle");
 }
 
 function isHideShowShortcutInput(input: Electron.Input): boolean {
@@ -537,12 +537,12 @@ function registerShortcuts(): void {
   const hideShowAccelerator = "CommandOrControl+\\";
   if (!globalShortcut.register(hideShowAccelerator, handleHideShowShortcut)) {
     console.warn(
-      `[replii] Failed to register global shortcut: ${hideShowAccelerator}`,
+      `[landed] Failed to register global shortcut: ${hideShowAccelerator}`,
     );
   }
 
   globalShortcut.register("CommandOrControl+Enter", () => {
-    if (sessionActive) overlayWindow?.webContents.send("replii:assist");
+    if (sessionActive) overlayWindow?.webContents.send("landed:assist");
   });
 
   globalShortcut.register("CommandOrControl+Left", () => {
@@ -554,7 +554,7 @@ function registerShortcuts(): void {
   });
 
   globalShortcut.register("CommandOrControl+R", () => {
-    if (sessionActive) overlayWindow?.webContents.send("replii:clear-session");
+    if (sessionActive) overlayWindow?.webContents.send("landed:clear-session");
   });
 }
 
@@ -569,9 +569,9 @@ async function requestMicAccess(): Promise<boolean> {
 async function fixMicAccess(): Promise<boolean> {
   const granted = await requestMicAccess();
   if (!granted) return false;
-  dashboardWindow?.webContents.send("replii:mic-granted");
-  overlayWindow?.webContents.send("replii:mic-granted");
-  micHelperWindow?.webContents.send("replii:mic-granted");
+  dashboardWindow?.webContents.send("landed:mic-granted");
+  overlayWindow?.webContents.send("landed:mic-granted");
+  micHelperWindow?.webContents.send("landed:mic-granted");
   return true;
 }
 
@@ -593,7 +593,7 @@ async function capturePrimaryScreenJpeg(): Promise<string | null> {
 
     return source.thumbnail.toJPEG(75).toString("base64");
   } catch (err) {
-    console.warn("[replii] Screen capture failed:", err);
+    console.warn("[landed] Screen capture failed:", err);
     return null;
   }
 }
@@ -658,7 +658,7 @@ async function sampleBackdropLuminanceAsync(rect: {
 }
 
 function micAppDisplayName(): string {
-  return "Replii";
+  return "Landed";
 }
 
 function createMicHelperWindow(): BrowserWindow {
@@ -669,7 +669,7 @@ function createMicHelperWindow(): BrowserWindow {
     height: 320,
     show: false,
     skipTaskbar: true,
-    title: "Replii Microphone",
+    title: "Landed Microphone",
     backgroundColor: "#09090b",
     webPreferences: {
       preload: path.join(__dirname, "../preload/index.js"),
@@ -695,7 +695,7 @@ function showMicHelperWindow(): void {
   const win = createMicHelperWindow();
   win.show();
   win.focus();
-  win.webContents.send("replii:request-mic-permission");
+  win.webContents.send("landed:request-mic-permission");
 }
 
 function hideMicHelperWindow(): void {
@@ -809,51 +809,51 @@ app.whenReady().then(async () => {
   setDockIcon();
   setupMediaPermissions();
   startOAuthLoopbackServer();
-  const startupUrl = process.argv.find((arg) => arg.startsWith("replii://"));
+  const startupUrl = process.argv.find((arg) => arg.startsWith("landed://"));
   if (startupUrl) handleDeepLink(startupUrl);
 
   createDashboardWindow();
   createMicHelperWindow();
   registerShortcuts();
 
-  ipcMain.handle("replii:ensure-microphone", async () => fixMicAccess());
+  ipcMain.handle("landed:ensure-microphone", async () => fixMicAccess());
 
-  ipcMain.handle("replii:get-api-base-url", () => loadBillingApiBase());
+  ipcMain.handle("landed:get-api-base-url", () => loadBillingApiBase());
 
   ipcMain.handle(
-    "replii:sample-backdrop",
+    "landed:sample-backdrop",
     async (_event, rect: { x: number; y: number; width: number; height: number }) =>
       sampleBackdropLuminanceAsync(rect),
   );
 
-  ipcMain.handle("replii:capture-screen", async () => capturePrimaryScreenJpeg());
+  ipcMain.handle("landed:capture-screen", async () => capturePrimaryScreenJpeg());
 
-  ipcMain.handle("replii:ensure-audio-setup", async () => true);
+  ipcMain.handle("landed:ensure-audio-setup", async () => true);
 
-  ipcMain.handle("replii:get-mic-app-name", () => micAppDisplayName());
+  ipcMain.handle("landed:get-mic-app-name", () => micAppDisplayName());
 
-  ipcMain.handle("replii:show-mic-helper", () => {
+  ipcMain.handle("landed:show-mic-helper", () => {
     showMicHelperWindow();
     return true;
   });
 
-  ipcMain.handle("replii:hide-mic-helper", () => {
+  ipcMain.handle("landed:hide-mic-helper", () => {
     hideMicHelperWindow();
     return true;
   });
 
-  ipcMain.on("replii:trigger-mock", () => {
-    micHelperWindow?.webContents.send("replii:trigger-mock");
-    dashboardWindow?.webContents.send("replii:trigger-mock");
+  ipcMain.on("landed:trigger-mock", () => {
+    micHelperWindow?.webContents.send("landed:trigger-mock");
+    dashboardWindow?.webContents.send("landed:trigger-mock");
   });
 
-  ipcMain.on("replii:request-live-transcript", () => {
-    micHelperWindow?.webContents.send("replii:request-live-transcript");
-    dashboardWindow?.webContents.send("replii:request-live-transcript");
+  ipcMain.on("landed:request-live-transcript", () => {
+    micHelperWindow?.webContents.send("landed:request-live-transcript");
+    dashboardWindow?.webContents.send("landed:request-live-transcript");
   });
 
   /** Prefer mic-helper as transcription source; dashboard only as fallback. */
-  ipcMain.on("replii:live-transcript-push", (event, payload) => {
+  ipcMain.on("landed:live-transcript-push", (event, payload) => {
     const fromMicHelper =
       micHelperWindow &&
       !micHelperWindow.isDestroyed() &&
@@ -861,27 +861,27 @@ app.whenReady().then(async () => {
     if (!fromMicHelper && micHelperWindow && !micHelperWindow.isDestroyed()) {
       return;
     }
-    overlayWindow?.webContents.send("replii:live-transcript", payload);
-    dashboardWindow?.webContents.send("replii:live-transcript", payload);
+    overlayWindow?.webContents.send("landed:live-transcript", payload);
+    dashboardWindow?.webContents.send("landed:live-transcript", payload);
   });
 
-  ipcMain.on("replii:session-listening", (_event, listening: boolean) => {
-    micHelperWindow?.webContents.send("replii:session-listening", listening);
-    dashboardWindow?.webContents.send("replii:session-listening", listening);
-    overlayWindow?.webContents.send("replii:session-listening", listening);
+  ipcMain.on("landed:session-listening", (_event, listening: boolean) => {
+    micHelperWindow?.webContents.send("landed:session-listening", listening);
+    dashboardWindow?.webContents.send("landed:session-listening", listening);
+    overlayWindow?.webContents.send("landed:session-listening", listening);
   });
 
-  ipcMain.on("replii:clear-live-transcript", () => {
-    micHelperWindow?.webContents.send("replii:clear-live-transcript");
-    dashboardWindow?.webContents.send("replii:clear-live-transcript");
+  ipcMain.on("landed:clear-live-transcript", () => {
+    micHelperWindow?.webContents.send("landed:clear-live-transcript");
+    dashboardWindow?.webContents.send("landed:clear-live-transcript");
   });
 
-  ipcMain.on("replii:generate-meeting-summary", (_event, payload) => {
+  ipcMain.on("landed:generate-meeting-summary", (_event, payload) => {
     createDashboardWindow();
-    sendWhenReady(dashboardWindow, "replii:generate-meeting-summary", payload);
+    sendWhenReady(dashboardWindow, "landed:generate-meeting-summary", payload);
   });
 
-  ipcMain.handle("replii:get-settings", () => ({
+  ipcMain.handle("landed:get-settings", () => ({
     contentProtection,
     platform: process.platform,
     sessionActive,
@@ -889,7 +889,7 @@ app.whenReady().then(async () => {
   }));
 
   ipcMain.handle(
-    "replii:set-content-protection",
+    "landed:set-content-protection",
     (_event, enabled: boolean, plan?: string) => {
       const limits = readPlanLimits();
       const activePlan = plan ?? limits.plan;
@@ -908,26 +908,26 @@ app.whenReady().then(async () => {
     },
   );
 
-  ipcMain.handle("replii:resize", (_event, width: number, height: number) => {
+  ipcMain.handle("landed:resize", (_event, width: number, height: number) => {
     if (!overlayWindow || overlayMode === "active") return;
     overlayWindow.setSize(Math.round(width), Math.round(height), false);
     repositionOverlayBottomCenter();
   });
 
-  ipcMain.handle("replii:set-overlay-mode", (_event, mode: OverlayMode) => {
+  ipcMain.handle("landed:set-overlay-mode", (_event, mode: OverlayMode) => {
     setOverlayMode(mode);
   });
 
-  ipcMain.handle("replii:overlay-ready", () => {
+  ipcMain.handle("landed:overlay-ready", () => {
     if (overlayPendingShow) revealOverlay();
     if (sessionActive) {
-      sendWhenReady(overlayWindow, "replii:session-started");
-      sendWhenReady(micHelperWindow, "replii:session-started");
+      sendWhenReady(overlayWindow, "landed:session-started");
+      sendWhenReady(micHelperWindow, "landed:session-started");
     }
   });
 
   ipcMain.handle(
-    "replii:set-ignore-mouse-events",
+    "landed:set-ignore-mouse-events",
     (_event, ignore: boolean, options?: { forward?: boolean }) => {
       if (!overlayWindow) return;
       if (ignore) {
@@ -938,20 +938,20 @@ app.whenReady().then(async () => {
     },
   );
 
-  ipcMain.handle("replii:move-by", (_event, dx: number, dy: number) => {
+  ipcMain.handle("landed:move-by", (_event, dx: number, dy: number) => {
     moveOverlay(dx, dy);
   });
 
-  ipcMain.handle("replii:hide", () => hideOverlay());
+  ipcMain.handle("landed:hide", () => hideOverlay());
 
-  ipcMain.handle("replii:show", () => showOverlay());
+  ipcMain.handle("landed:show", () => showOverlay());
 
-  ipcMain.handle("replii:trigger-shortcut-toggle", () => {
+  ipcMain.handle("landed:trigger-shortcut-toggle", () => {
     handleHideShowShortcut();
     return true;
   });
 
-  ipcMain.handle("replii:get-displays", () =>
+  ipcMain.handle("landed:get-displays", () =>
     screen.getAllDisplays().map((d, i) => ({
       id: d.id,
       label: `Display ${i + 1}`,
@@ -959,14 +959,14 @@ app.whenReady().then(async () => {
     })),
   );
 
-  ipcMain.handle("replii:move-to-display", (_event, displayId: number) => {
+  ipcMain.handle("landed:move-to-display", (_event, displayId: number) => {
     const display = screen.getAllDisplays().find((d) => d.id === displayId);
     if (!display || !overlayWindow) return false;
     overlayWindow.setPosition(display.bounds.x + 24, display.bounds.y + 48);
     return true;
   });
 
-  ipcMain.handle("replii:start-session", async () => {
+  ipcMain.handle("landed:start-session", async () => {
     if (sessionActive) {
       createDashboardWindow();
       createOverlayWindow();
@@ -992,9 +992,9 @@ app.whenReady().then(async () => {
     // switches to active mode — fullscreen transparent windows with no UI
     // corrupt macOS compositing and show garbled text over the dashboard.
     showOverlay();
-    sendWhenReady(micHelperWindow, "replii:session-started");
-    sendWhenReady(dashboardWindow, "replii:session-started");
-    sendWhenReady(overlayWindow, "replii:session-started");
+    sendWhenReady(micHelperWindow, "landed:session-started");
+    sendWhenReady(dashboardWindow, "landed:session-started");
+    sendWhenReady(overlayWindow, "landed:session-started");
     micHelperWindow?.webContents.setBackgroundThrottling(false);
     dashboardWindow?.webContents.setBackgroundThrottling(false);
     if (!micGranted) {
@@ -1003,26 +1003,26 @@ app.whenReady().then(async () => {
     return true;
   });
 
-  ipcMain.handle("replii:stop-session", () => {
+  ipcMain.handle("landed:stop-session", () => {
     sessionActive = false;
     overlayMode = "pill";
     closeOverlay();
-    micHelperWindow?.webContents.send("replii:session-stopped");
-    dashboardWindow?.webContents.send("replii:session-stopped");
+    micHelperWindow?.webContents.send("landed:session-stopped");
+    dashboardWindow?.webContents.send("landed:session-stopped");
     return true;
   });
 
-  ipcMain.handle("replii:request-end-session", () => {
-    sendWhenReady(overlayWindow, "replii:request-end-session");
+  ipcMain.handle("landed:request-end-session", () => {
+    sendWhenReady(overlayWindow, "landed:request-end-session");
     return true;
   });
 
-  ipcMain.handle("replii:open-dashboard", () => {
+  ipcMain.handle("landed:open-dashboard", () => {
     createDashboardWindow();
     return true;
   });
 
-  ipcMain.handle("replii:toggle-dashboard", () => {
+  ipcMain.handle("landed:toggle-dashboard", () => {
     if (dashboardWindow?.isVisible()) {
       dashboardWindow.hide();
       return false;
@@ -1031,9 +1031,9 @@ app.whenReady().then(async () => {
     return true;
   });
 
-  ipcMain.handle("replii:focus-dashboard", (_event, path?: string) => {
+  ipcMain.handle("landed:focus-dashboard", (_event, path?: string) => {
     createDashboardWindow();
-    if (path) sendWhenReady(dashboardWindow, "replii:navigate", path);
+    if (path) sendWhenReady(dashboardWindow, "landed:navigate", path);
     dashboardWindow?.show();
     dashboardWindow?.focus();
     if (process.platform === "darwin") {
@@ -1042,14 +1042,14 @@ app.whenReady().then(async () => {
     return true;
   });
 
-  ipcMain.handle("replii:notify-store-changed", () => {
-    dashboardWindow?.webContents.send("replii:store-changed");
-    overlayWindow?.webContents.send("replii:store-changed");
+  ipcMain.handle("landed:notify-store-changed", () => {
+    dashboardWindow?.webContents.send("landed:store-changed");
+    overlayWindow?.webContents.send("landed:store-changed");
     return true;
   });
 
   ipcMain.handle(
-    "replii:sync-plan-limits",
+    "landed:sync-plan-limits",
     (_event, state: PlanLimitsState) => {
       writePlanLimits({
         plan: state.plan ?? "free",
@@ -1059,15 +1059,15 @@ app.whenReady().then(async () => {
     },
   );
 
-  ipcMain.handle("replii:quit", () => {
+  ipcMain.handle("landed:quit", () => {
     app.quit();
   });
 
-  ipcMain.handle("replii:open-external", (_event, url: string) => {
+  ipcMain.handle("landed:open-external", (_event, url: string) => {
     try {
       const parsed = new URL(url);
       if (parsed.protocol !== "https:" && parsed.protocol !== "mailto:") {
-        console.warn("[replii] Blocked openExternal scheme:", parsed.protocol);
+        console.warn("[landed] Blocked openExternal scheme:", parsed.protocol);
         return false;
       }
       return shell.openExternal(url);
@@ -1076,15 +1076,15 @@ app.whenReady().then(async () => {
     }
   });
 
-  ipcMain.handle("replii:get-permission-status", () => getPermissionStatus());
+  ipcMain.handle("landed:get-permission-status", () => getPermissionStatus());
 
-  ipcMain.handle("replii:open-permission-settings", (_event, key: PermissionKey) => {
+  ipcMain.handle("landed:open-permission-settings", (_event, key: PermissionKey) => {
     openPermissionSettings(key);
     return true;
   });
 
   ipcMain.handle(
-    "replii:set-dashboard-layout",
+    "landed:set-dashboard-layout",
     (_event, layout: "onboarding" | "dashboard" | "paywall") => {
       if (!dashboardWindow) return false;
       if (layout === "onboarding") {
@@ -1113,14 +1113,14 @@ app.whenReady().then(async () => {
   });
 });
 
-// Handle deep links: replii://auth/callback, replii://billing/success, replii://open, etc.
+// Handle deep links: landed://auth/callback, landed://billing/success, landed://open, etc.
 function handleDeepLink(url: string) {
-  if (!url.startsWith("replii://")) return;
-  const path = url.slice("replii://".length).split("?")[0]?.replace(/\/$/, "") ?? "";
+  if (!url.startsWith("landed://")) return;
+  const path = url.slice("landed://".length).split("?")[0]?.replace(/\/$/, "") ?? "";
   if (path.startsWith("billing/")) {
-    sendWhenReady(dashboardWindow, "replii:billing-callback", url);
+    sendWhenReady(dashboardWindow, "landed:billing-callback", url);
   } else if (path.startsWith("auth/")) {
-    sendWhenReady(dashboardWindow, "replii:auth-callback", url);
+    sendWhenReady(dashboardWindow, "landed:auth-callback", url);
   }
   if (!dashboardWindow) createDashboardWindow();
   else {
@@ -1138,7 +1138,7 @@ app.on("open-url", (event, url) => {
 
 // Windows/Linux: second instance carries the URL as argv
 app.on("second-instance", (_event, argv) => {
-  const url = argv.find((a) => a.startsWith("replii://"));
+  const url = argv.find((a) => a.startsWith("landed://"));
   if (url) handleDeepLink(url);
   if (process.platform === "darwin") app.dock?.show();
   if (dashboardWindow) {

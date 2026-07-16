@@ -5,7 +5,7 @@ import Link from "next/link";
 import { getDownloadInfo } from "@/lib/download";
 import { useDownloadPlatform } from "@/hooks/useDownloadPlatform";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { RepliiLogo } from "@/components/RepliiLogo";
+import { LandedLogo } from "@/components/LandedLogo";
 import { RecapScreen } from "@/components/app/RecapScreen";
 import {
   ControlButtons,
@@ -17,10 +17,10 @@ import {
   TabSharePrompt,
 } from "@/components/app/overlay-ui";
 import { useCallTimer } from "@/hooks/useCallTimer";
-import { useRepliiAI } from "@/hooks/useRepliiAI";
-import { useRepliiSession, type SessionMode } from "@/hooks/useRepliiSession";
+import { useLandedAI } from "@/hooks/useLandedAI";
+import { useLandedSession, type SessionMode } from "@/hooks/useLandedSession";
 import { lightPillTheme } from "@/lib/pill-theme";
-import type { TranscriptLine } from "@/types/replii";
+import type { TranscriptLine } from "@/types/landed";
 
 type AppPhase = "welcome" | "active" | "recap";
 
@@ -29,14 +29,14 @@ function buildLiveText(lines: TranscriptLine[], interim: string): string {
   return lines[lines.length - 1]?.text ?? "";
 }
 
-function lastProspectLine(lines: TranscriptLine[]): TranscriptLine | null {
+function lastInterviewerLine(lines: TranscriptLine[]): TranscriptLine | null {
   for (let i = lines.length - 1; i >= 0; i -= 1) {
-    if (lines[i]?.speaker === "Prospect") return lines[i] ?? null;
+    if (lines[i]?.speaker === "Interviewer") return lines[i] ?? null;
   }
   return null;
 }
 
-export function RepliiApp() {
+export function LandedApp() {
   const platform = useDownloadPlatform();
   const { filename } = getDownloadInfo(platform);
   const [phase, setPhase] = useState<AppPhase>("welcome");
@@ -50,7 +50,7 @@ export function RepliiApp() {
   const [sessionLines, setSessionLines] = useState<TranscriptLine[]>([]);
 
   const audioActive = phase === "active" && listening;
-  const session = useRepliiSession(audioActive, sessionMode);
+  const session = useLandedSession(audioActive, sessionMode);
   const {
     suggestion,
     followUps,
@@ -63,10 +63,10 @@ export function RepliiApp() {
     fetchFollowUps,
     fetchRecap,
     clearSuggestion,
-  } = useRepliiAI();
+  } = useLandedAI();
   const { formatted: callTime } = useCallTimer(phase === "active");
 
-  const lastProspectRef = useRef<string | null>(null);
+  const lastInterviewerRef = useRef<string | null>(null);
   const hideTimerRef = useRef<number | null>(null);
   const linesRef = useRef(session.lines);
   linesRef.current = session.lines;
@@ -98,10 +98,10 @@ export function RepliiApp() {
     if (phase !== "active" || !listening) return;
 
     const last = session.lines[session.lines.length - 1];
-    if (!last || last.speaker !== "Prospect") return;
-    if (lastProspectRef.current === last.id) return;
+    if (!last || last.speaker !== "Interviewer") return;
+    if (lastInterviewerRef.current === last.id) return;
 
-    lastProspectRef.current = last.id;
+    lastInterviewerRef.current = last.id;
     void fetchSuggestion(last.text, session.lines).then((result) => {
       if (result?.suggestion) {
         showSuggestion(result.suggestion, result.health);
@@ -115,7 +115,7 @@ export function RepliiApp() {
     setSessionMode(mode);
     setSessionLines([]);
     setShowFollowUps(false);
-    lastProspectRef.current = null;
+    lastInterviewerRef.current = null;
     setPhase("active");
     setListening(true);
   };
@@ -128,7 +128,7 @@ export function RepliiApp() {
   };
 
   const handleAssist = () => {
-    const prospect = lastProspectLine(linesRef.current);
+    const prospect = lastInterviewerLine(linesRef.current);
     const text = prospect?.text ?? "Tell me more about your current setup.";
     void fetchSuggestion(text, linesRef.current).then((result) => {
       if (result?.suggestion) {
@@ -152,7 +152,7 @@ export function RepliiApp() {
     setSuggestionMounted(false);
     setActiveSuggestion("");
     setDealHealth(null);
-    lastProspectRef.current = null;
+    lastInterviewerRef.current = null;
     setPhase("welcome");
   };
 
@@ -174,7 +174,7 @@ export function RepliiApp() {
         <div className="relative z-10 flex min-h-screen flex-col">
           <header className="flex items-center justify-between px-6 py-4">
             <Link href="/" className="flex items-center">
-              <RepliiLogo variant="wordmark" tone="light" className="h-7 w-auto" />
+              <LandedLogo variant="wordmark" tone="light" className="h-7 w-auto" />
             </Link>
             <span className="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs text-white/50 backdrop-blur-sm">
               Simulated demo
@@ -188,10 +188,10 @@ export function RepliiApp() {
               className="w-full max-w-md rounded-2xl border border-white/10 bg-black/40 p-8 backdrop-blur-xl"
             >
               <h1 className="text-center text-2xl font-semibold tracking-tight text-white md:text-3xl">
-                Replii sales co-pilot
+                Landed interview co-pilot
               </h1>
               <p className="mt-3 text-center text-[14px] leading-relaxed text-white/55">
-                Preview how Replii suggests what to say on a simulated sales call.
+                Preview how Landed suggests what to say on a simulated interview.
                 Download the desktop app for live mic coaching with your real meetings.
               </p>
 
@@ -205,7 +205,7 @@ export function RepliiApp() {
 
               <p className="mt-6 text-center text-[12px] text-white/40">
                 Live mic + AI coaching is in the desktop app →{" "}
-                <Link href="/download" className="text-replii-300 hover:text-replii-200">
+                <Link href="/download" className="text-landed-300 hover:text-landed-200">
                   Download {filename}
                 </Link>
               </p>

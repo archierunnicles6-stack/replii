@@ -3,7 +3,7 @@ import { contextBridge, desktopCapturer, ipcRenderer } from "electron";
 export interface LiveTranscriptPayload {
   lines: Array<{
     id: string;
-    speaker: "You" | "Prospect" | "Other";
+    speaker: "You" | "Interviewer" | "Other";
     text: string;
     timestamp: number;
   }>;
@@ -18,7 +18,7 @@ export interface LiveTranscriptPayload {
   isDemo?: boolean;
 }
 
-export interface RepliiAPI {
+export interface LandedAPI {
   getSettings: () => Promise<{
     contentProtection: boolean;
     platform: string;
@@ -113,86 +113,86 @@ export interface RepliiAPI {
   ) => () => void;
 }
 
-const repliiAPI: RepliiAPI = {
+const landedAPI: LandedAPI = {
   syncPlanLimits: (state: { plan: string; freeOverlaySecondsUsed: number }) =>
-    ipcRenderer.invoke("replii:sync-plan-limits", state),
-  getSettings: () => ipcRenderer.invoke("replii:get-settings"),
+    ipcRenderer.invoke("landed:sync-plan-limits", state),
+  getSettings: () => ipcRenderer.invoke("landed:get-settings"),
   setContentProtection: (enabled, plan) =>
-    ipcRenderer.invoke("replii:set-content-protection", enabled, plan),
-  resize: (width, height) => ipcRenderer.invoke("replii:resize", width, height),
-  setOverlayMode: (mode) => ipcRenderer.invoke("replii:set-overlay-mode", mode),
+    ipcRenderer.invoke("landed:set-content-protection", enabled, plan),
+  resize: (width, height) => ipcRenderer.invoke("landed:resize", width, height),
+  setOverlayMode: (mode) => ipcRenderer.invoke("landed:set-overlay-mode", mode),
   setIgnoreMouseEvents: (ignore, options) =>
-    ipcRenderer.invoke("replii:set-ignore-mouse-events", ignore, options),
-  ready: () => ipcRenderer.invoke("replii:overlay-ready"),
-  moveBy: (dx, dy) => ipcRenderer.invoke("replii:move-by", dx, dy),
-  hide: () => ipcRenderer.invoke("replii:hide"),
-  show: () => ipcRenderer.invoke("replii:show"),
-  getDisplays: () => ipcRenderer.invoke("replii:get-displays"),
+    ipcRenderer.invoke("landed:set-ignore-mouse-events", ignore, options),
+  ready: () => ipcRenderer.invoke("landed:overlay-ready"),
+  moveBy: (dx, dy) => ipcRenderer.invoke("landed:move-by", dx, dy),
+  hide: () => ipcRenderer.invoke("landed:hide"),
+  show: () => ipcRenderer.invoke("landed:show"),
+  getDisplays: () => ipcRenderer.invoke("landed:get-displays"),
   moveToDisplay: (displayId) =>
-    ipcRenderer.invoke("replii:move-to-display", displayId),
-  startSession: () => ipcRenderer.invoke("replii:start-session"),
-  stopSession: () => ipcRenderer.invoke("replii:stop-session"),
-  requestEndSession: () => ipcRenderer.invoke("replii:request-end-session"),
-  openDashboard: () => ipcRenderer.invoke("replii:open-dashboard"),
-  toggleDashboard: () => ipcRenderer.invoke("replii:toggle-dashboard"),
-  focusDashboard: (path) => ipcRenderer.invoke("replii:focus-dashboard", path),
-  quit: () => ipcRenderer.invoke("replii:quit"),
-  getPermissionStatus: () => ipcRenderer.invoke("replii:get-permission-status"),
+    ipcRenderer.invoke("landed:move-to-display", displayId),
+  startSession: () => ipcRenderer.invoke("landed:start-session"),
+  stopSession: () => ipcRenderer.invoke("landed:stop-session"),
+  requestEndSession: () => ipcRenderer.invoke("landed:request-end-session"),
+  openDashboard: () => ipcRenderer.invoke("landed:open-dashboard"),
+  toggleDashboard: () => ipcRenderer.invoke("landed:toggle-dashboard"),
+  focusDashboard: (path) => ipcRenderer.invoke("landed:focus-dashboard", path),
+  quit: () => ipcRenderer.invoke("landed:quit"),
+  getPermissionStatus: () => ipcRenderer.invoke("landed:get-permission-status"),
   openPermissionSettings: (key) =>
-    ipcRenderer.invoke("replii:open-permission-settings", key),
+    ipcRenderer.invoke("landed:open-permission-settings", key),
   setDashboardLayout: (layout) =>
-    ipcRenderer.invoke("replii:set-dashboard-layout", layout),
+    ipcRenderer.invoke("landed:set-dashboard-layout", layout),
   onAssist: (callback) => {
     const handler = () => callback();
-    ipcRenderer.on("replii:assist", handler);
-    return () => ipcRenderer.removeListener("replii:assist", handler);
+    ipcRenderer.on("landed:assist", handler);
+    return () => ipcRenderer.removeListener("landed:assist", handler);
   },
   onClearSession: (callback) => {
     const handler = () => callback();
-    ipcRenderer.on("replii:clear-session", handler);
-    return () => ipcRenderer.removeListener("replii:clear-session", handler);
+    ipcRenderer.on("landed:clear-session", handler);
+    return () => ipcRenderer.removeListener("landed:clear-session", handler);
   },
   onVisibility: (callback) => {
     const handler = (_event: Electron.IpcRendererEvent, visible: boolean) =>
       callback(visible);
-    ipcRenderer.on("replii:visibility", handler);
-    return () => ipcRenderer.removeListener("replii:visibility", handler);
+    ipcRenderer.on("landed:visibility", handler);
+    return () => ipcRenderer.removeListener("landed:visibility", handler);
   },
   onShortcutToggle: (callback) => {
     const handler = () => callback();
-    ipcRenderer.on("replii:shortcut-toggle", handler);
-    return () => ipcRenderer.removeListener("replii:shortcut-toggle", handler);
+    ipcRenderer.on("landed:shortcut-toggle", handler);
+    return () => ipcRenderer.removeListener("landed:shortcut-toggle", handler);
   },
   triggerShortcutToggle: () =>
-    ipcRenderer.invoke("replii:trigger-shortcut-toggle"),
+    ipcRenderer.invoke("landed:trigger-shortcut-toggle"),
   onSessionStarted: (callback) => {
     const handler = () => callback();
-    ipcRenderer.on("replii:session-started", handler);
-    return () => ipcRenderer.removeListener("replii:session-started", handler);
+    ipcRenderer.on("landed:session-started", handler);
+    return () => ipcRenderer.removeListener("landed:session-started", handler);
   },
   onSessionStopped: (callback) => {
     const handler = () => callback();
-    ipcRenderer.on("replii:session-stopped", handler);
-    return () => ipcRenderer.removeListener("replii:session-stopped", handler);
+    ipcRenderer.on("landed:session-stopped", handler);
+    return () => ipcRenderer.removeListener("landed:session-stopped", handler);
   },
   onRequestEndSession: (callback) => {
     const handler = () => callback();
-    ipcRenderer.on("replii:request-end-session", handler);
-    return () => ipcRenderer.removeListener("replii:request-end-session", handler);
+    ipcRenderer.on("landed:request-end-session", handler);
+    return () => ipcRenderer.removeListener("landed:request-end-session", handler);
   },
   onNavigate: (callback) => {
     const handler = (_event: Electron.IpcRendererEvent, path: string) =>
       callback(path);
-    ipcRenderer.on("replii:navigate", handler);
-    return () => ipcRenderer.removeListener("replii:navigate", handler);
+    ipcRenderer.on("landed:navigate", handler);
+    return () => ipcRenderer.removeListener("landed:navigate", handler);
   },
   onStoreChanged: (callback) => {
     const handler = () => callback();
-    ipcRenderer.on("replii:store-changed", handler);
-    return () => ipcRenderer.removeListener("replii:store-changed", handler);
+    ipcRenderer.on("landed:store-changed", handler);
+    return () => ipcRenderer.removeListener("landed:store-changed", handler);
   },
-  notifyStoreChanged: () => ipcRenderer.invoke("replii:notify-store-changed"),
-  openExternal: (url) => ipcRenderer.invoke("replii:open-external", url),
+  notifyStoreChanged: () => ipcRenderer.invoke("landed:notify-store-changed"),
+  openExternal: (url) => ipcRenderer.invoke("landed:open-external", url),
   getDesktopAudioSources: async () => {
     const sources = await desktopCapturer.getSources({
       types: ["screen"],
@@ -200,68 +200,68 @@ const repliiAPI: RepliiAPI = {
     });
     return sources.map(({ id, name }) => ({ id, name }));
   },
-  ensureMicrophone: () => ipcRenderer.invoke("replii:ensure-microphone"),
-  getApiBaseUrl: () => ipcRenderer.invoke("replii:get-api-base-url"),
+  ensureMicrophone: () => ipcRenderer.invoke("landed:ensure-microphone"),
+  getApiBaseUrl: () => ipcRenderer.invoke("landed:get-api-base-url"),
   onMicGranted: (callback) => {
     const handler = () => callback();
-    ipcRenderer.on("replii:mic-granted", handler);
-    return () => ipcRenderer.removeListener("replii:mic-granted", handler);
+    ipcRenderer.on("landed:mic-granted", handler);
+    return () => ipcRenderer.removeListener("landed:mic-granted", handler);
   },
-  sampleBackdrop: (rect) => ipcRenderer.invoke("replii:sample-backdrop", rect),
-  captureScreen: () => ipcRenderer.invoke("replii:capture-screen"),
+  sampleBackdrop: (rect) => ipcRenderer.invoke("landed:sample-backdrop", rect),
+  captureScreen: () => ipcRenderer.invoke("landed:capture-screen"),
   triggerMock: () => {
-    ipcRenderer.send("replii:trigger-mock");
+    ipcRenderer.send("landed:trigger-mock");
   },
   onTriggerMock: (callback) => {
     const handler = () => callback();
-    ipcRenderer.on("replii:trigger-mock", handler);
-    return () => ipcRenderer.removeListener("replii:trigger-mock", handler);
+    ipcRenderer.on("landed:trigger-mock", handler);
+    return () => ipcRenderer.removeListener("landed:trigger-mock", handler);
   },
-  ensureAudioSetup: () => ipcRenderer.invoke("replii:ensure-audio-setup"),
-  getMicAppName: () => ipcRenderer.invoke("replii:get-mic-app-name"),
-  showMicHelper: () => ipcRenderer.invoke("replii:show-mic-helper"),
-  hideMicHelper: () => ipcRenderer.invoke("replii:hide-mic-helper"),
+  ensureAudioSetup: () => ipcRenderer.invoke("landed:ensure-audio-setup"),
+  getMicAppName: () => ipcRenderer.invoke("landed:get-mic-app-name"),
+  showMicHelper: () => ipcRenderer.invoke("landed:show-mic-helper"),
+  hideMicHelper: () => ipcRenderer.invoke("landed:hide-mic-helper"),
   onRequestMicPermission: (callback) => {
     const handler = () => callback();
-    ipcRenderer.on("replii:request-mic-permission", handler);
-    return () => ipcRenderer.removeListener("replii:request-mic-permission", handler);
+    ipcRenderer.on("landed:request-mic-permission", handler);
+    return () => ipcRenderer.removeListener("landed:request-mic-permission", handler);
   },
   pushLiveTranscript: (state) => {
-    ipcRenderer.send("replii:live-transcript-push", state);
+    ipcRenderer.send("landed:live-transcript-push", state);
   },
   onLiveTranscript: (callback) => {
     const handler = (_event: Electron.IpcRendererEvent, state: LiveTranscriptPayload) =>
       callback(state);
-    ipcRenderer.on("replii:live-transcript", handler);
-    return () => ipcRenderer.removeListener("replii:live-transcript", handler);
+    ipcRenderer.on("landed:live-transcript", handler);
+    return () => ipcRenderer.removeListener("landed:live-transcript", handler);
   },
   requestLiveTranscript: () => {
-    ipcRenderer.send("replii:request-live-transcript");
+    ipcRenderer.send("landed:request-live-transcript");
   },
   onRequestLiveTranscript: (callback) => {
     const handler = () => callback();
-    ipcRenderer.on("replii:request-live-transcript", handler);
-    return () => ipcRenderer.removeListener("replii:request-live-transcript", handler);
+    ipcRenderer.on("landed:request-live-transcript", handler);
+    return () => ipcRenderer.removeListener("landed:request-live-transcript", handler);
   },
   setSessionListening: (listening) => {
-    ipcRenderer.send("replii:session-listening", listening);
+    ipcRenderer.send("landed:session-listening", listening);
   },
   onSessionListening: (callback) => {
     const handler = (_event: Electron.IpcRendererEvent, listening: boolean) =>
       callback(listening);
-    ipcRenderer.on("replii:session-listening", handler);
-    return () => ipcRenderer.removeListener("replii:session-listening", handler);
+    ipcRenderer.on("landed:session-listening", handler);
+    return () => ipcRenderer.removeListener("landed:session-listening", handler);
   },
   onClearLiveTranscript: (callback) => {
     const handler = () => callback();
-    ipcRenderer.on("replii:clear-live-transcript", handler);
-    return () => ipcRenderer.removeListener("replii:clear-live-transcript", handler);
+    ipcRenderer.on("landed:clear-live-transcript", handler);
+    return () => ipcRenderer.removeListener("landed:clear-live-transcript", handler);
   },
   clearLiveTranscript: () => {
-    ipcRenderer.send("replii:clear-live-transcript");
+    ipcRenderer.send("landed:clear-live-transcript");
   },
   requestMeetingSummary: (payload) => {
-    ipcRenderer.send("replii:generate-meeting-summary", payload);
+    ipcRenderer.send("landed:generate-meeting-summary", payload);
   },
   onGenerateMeetingSummary: (callback) => {
     const handler = (
@@ -270,27 +270,27 @@ const repliiAPI: RepliiAPI = {
     ) => {
       void callback(payload);
     };
-    ipcRenderer.on("replii:generate-meeting-summary", handler);
-    return () => ipcRenderer.removeListener("replii:generate-meeting-summary", handler);
+    ipcRenderer.on("landed:generate-meeting-summary", handler);
+    return () => ipcRenderer.removeListener("landed:generate-meeting-summary", handler);
   },
   onAuthCallback: (callback) => {
     const handler = (_event: Electron.IpcRendererEvent, url: string) =>
       callback(url);
-    ipcRenderer.on("replii:auth-callback", handler);
-    return () => ipcRenderer.removeListener("replii:auth-callback", handler);
+    ipcRenderer.on("landed:auth-callback", handler);
+    return () => ipcRenderer.removeListener("landed:auth-callback", handler);
   },
   onBillingCallback: (callback) => {
     const handler = (_event: Electron.IpcRendererEvent, url: string) =>
       callback(url);
-    ipcRenderer.on("replii:billing-callback", handler);
-    return () => ipcRenderer.removeListener("replii:billing-callback", handler);
+    ipcRenderer.on("landed:billing-callback", handler);
+    return () => ipcRenderer.removeListener("landed:billing-callback", handler);
   },
 };
 
-contextBridge.exposeInMainWorld("replii", repliiAPI);
+contextBridge.exposeInMainWorld("landed", landedAPI);
 
 declare global {
   interface Window {
-    replii: RepliiAPI;
+    landed: LandedAPI;
   }
 }

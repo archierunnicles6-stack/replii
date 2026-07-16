@@ -16,11 +16,11 @@ export function PillButton({
   );
 }
 
-import repliiIcon from "../../assets/replii-icon.png";
-import repliiLogo from "../../assets/replii-logo.png";
-import repliiMark from "../../assets/replii-mark.png";
+import landedIcon from "../../assets/landed-icon.png";
+import landedLogo from "../../assets/landed-logo.png";
+import landedMark from "../../assets/landed-mark.png";
 
-export function RepliiLogo({
+export function LandedLogo({
   className = "",
   variant = "icon",
   tone = "dark",
@@ -36,7 +36,7 @@ export function RepliiLogo({
           tone === "light" ? "text-white" : "text-zinc-900"
         } ${className || "text-[28px] leading-none"}`}
       >
-        Replii
+        Landed
       </span>
     );
   }
@@ -44,9 +44,9 @@ export function RepliiLogo({
   const src =
     variant === "mark"
       ? tone === "light"
-        ? repliiMark
-        : repliiLogo
-      : repliiIcon;
+        ? landedMark
+        : landedLogo
+      : landedIcon;
 
   return (
     <img
@@ -65,12 +65,12 @@ export function Button({
   className = "",
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary" | "replii" | "danger";
+  variant?: "primary" | "secondary" | "landed" | "danger";
 }) {
   const styles = {
     primary: "bg-zinc-900 text-white hover:bg-zinc-800",
     secondary: "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50",
-    replii: "text-zinc-600 hover:bg-zinc-100",
+    landed: "text-zinc-600 hover:bg-zinc-100",
     danger: "bg-red-600 text-white hover:bg-red-500",
   };
   return (
@@ -89,7 +89,7 @@ export function Input({
 }: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
-      className={`h-11 w-full rounded-xl border border-zinc-200 bg-white px-4 text-[14px] text-zinc-900 outline-none transition-colors placeholder:text-zinc-400 focus:border-replii-400 focus:ring-2 focus:ring-replii-100 ${className}`}
+      className={`h-11 w-full rounded-xl border border-zinc-200 bg-white px-4 text-[14px] text-zinc-900 outline-none transition-colors placeholder:text-zinc-400 focus:border-landed-400 focus:ring-2 focus:ring-landed-100 ${className}`}
       {...props}
     />
   );
@@ -101,7 +101,7 @@ export function Textarea({
 }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea
-      className={`w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-[14px] text-zinc-900 outline-none transition-colors placeholder:text-zinc-400 focus:border-replii-400 focus:ring-2 focus:ring-replii-100 ${className}`}
+      className={`w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-[14px] text-zinc-900 outline-none transition-colors placeholder:text-zinc-400 focus:border-landed-400 focus:ring-2 focus:ring-landed-100 ${className}`}
       {...props}
     />
   );
@@ -132,7 +132,7 @@ export function Switch({
   checked,
   disabled = false,
   size = "md",
-  checkedClassName = "bg-replii-500",
+  checkedClassName = "bg-landed-500",
   uncheckedClassName = "bg-zinc-200",
   className = "",
   ...props

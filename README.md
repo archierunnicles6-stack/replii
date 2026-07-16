@@ -1,14 +1,14 @@
-# Replii
+# Landed
 
-Live AI sales coach — desktop app + marketing site.
+Live AI interview coach — desktop app + marketing site.
 
 ## What it does
 
-Replii is a **desktop application** for sales calls:
+Landed is a **desktop application** for interviews:
 
-- **Live overlay** — real-time coaching during calls, logged for manager review
-- **Dashboard** — Activity, upcoming pre-call briefs, meeting notes
-- **Sales modes** — Discovery, Demo, Negotiation, Enterprise
+- **Live overlay** — real-time coaching during interviews
+- **Dashboard** — Activity, upcoming pre-interview briefs, session notes
+- **Interview modes** — Behavioral, Technical, Offer & Salary, Panel & Final
 - **Customize** — system prompts, playbooks, knowledge base
 - **Settings & billing** — overlay display, languages, plans
 
@@ -74,13 +74,13 @@ Required for production:
 # Build + install locally (Mac)
 npm run local:setup
 
-# Publish installers to GitHub Releases (Mac DMG + Windows Replii-Setup.exe)
+# Publish installers to GitHub Releases (Mac DMG + Windows Landed-Setup.exe)
 git tag v0.1.1 && git push origin v0.1.1
 ```
 
 Signed Mac builds: `desktop/build-release.command` (requires `desktop/.release-secrets.local`).
 
-**Windows installer** (`Replii-Setup.exe`) must be built on Windows — NSIS does not run on macOS. Push `.github/workflows/desktop-release.yml`, then either tag a release or run **Actions → Desktop Release → Run workflow** with platform `windows` to replace an old zip with the NSIS installer.
+**Windows installer** (`Landed-Setup.exe`) must be built on Windows — NSIS does not run on macOS. Push `.github/workflows/desktop-release.yml`, then either tag a release or run **Actions → Desktop Release → Run workflow** with platform `windows` to replace an old zip with the NSIS installer.
 
 ### GitHub Actions secrets (desktop release)
 
@@ -91,8 +91,8 @@ Configure these in **Settings → Secrets and variables → Actions** before tag
 | `VITE_SUPABASE_URL` | Auth |
 | `VITE_SUPABASE_ANON_KEY` | Auth |
 | `VITE_GOOGLE_CLIENT_ID` | Google sign-in |
-| `VITE_API_BASE_URL` | Billing + AI API (default: `https://replii-lac.vercel.app`) |
-| `VITE_LEGAL_BASE_URL` | Legal pages (default: `https://replii.ai`) |
+| `VITE_API_BASE_URL` | Billing + AI API (default: `https://landed-lac.vercel.app`) |
+| `VITE_LEGAL_BASE_URL` | Legal pages (default: `https://landed-ai.com`) |
 
 OpenAI, Stripe, and `ADMIN_EMAIL` stay on Vercel — desktop never ships secret API keys.
 
@@ -101,23 +101,23 @@ OpenAI, Stripe, and `ADMIN_EMAIL` stay on Vercel — desktop never ships secret 
 **Vercel (site + API)**
 
 - [ ] Set all root `.env` vars on Vercel (OpenAI, Supabase, Stripe live keys + price IDs, `ADMIN_EMAIL`)
-- [ ] `NEXT_PUBLIC_SITE_URL=https://replii.ai` and custom domain `replii.ai` on the project
-- [ ] Stripe webhook → `https://replii-lac.vercel.app/api/webhooks/stripe` (live mode)
+- [ ] `NEXT_PUBLIC_SITE_URL=https://landed-ai.com` and custom domain `landed-ai.com` on the project
+- [ ] Stripe webhook → `https://landed-lac.vercel.app/api/webhooks/stripe` (live mode)
 - [ ] `npm run deploy:prod` or push to `main` if connected to Vercel
-- [ ] Verify `/download`, `/pricing`, `/app`, and legal pages load on `replii.ai`
+- [ ] Verify `/download`, `/pricing`, `/app`, and legal pages load on `landed-ai.com`
 
 **Supabase**
 
 - [ ] `supabase db push` — migrations applied (includes billing-plan lock trigger)
 - [ ] Google OAuth redirect: `https://<project>.supabase.co/auth/v1/callback`
-- [ ] Redirect URLs include `http://127.0.0.1:42817/auth/callback` (desktop) and `https://replii.ai/auth/callback`
+- [ ] Redirect URLs include `http://127.0.0.1:42817/auth/callback` (desktop) and `https://landed-ai.com/auth/callback`
 
 **Desktop**
 
 - [ ] Fill `desktop/.env` with production `VITE_*` keys (match Vercel/Supabase)
 - [ ] Set `VITE_ADMIN_EMAIL` for admin panel access
 - [ ] Tag `v0.1.1` (or current `package.json` version) to trigger **Desktop Release** workflow
-- [ ] Confirm GitHub Release has `Replii.dmg` and `Replii-Setup.exe`
+- [ ] Confirm GitHub Release has `Landed.dmg` and `Landed-Setup.exe`
 - [ ] Mac public releases: sign+notarize locally with `npm run package:mac:release` (CI ships unsigned DMG)
 - [ ] Test download buttons on the marketing site
 

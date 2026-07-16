@@ -1,5 +1,5 @@
 import { useOutletContext } from "react-router-dom";
-import { useStartRepliiSession } from "../../hooks/useStartRepliiSession";
+import { useStartLandedSession } from "../../hooks/useStartLandedSession";
 import { isPaidPlan } from "../../store/types";
 import { useAppStore } from "../../store/useAppStore";
 import type { DashboardOutletContext } from "./DashboardLayout";
@@ -9,7 +9,7 @@ export function UpcomingPage() {
   const upcoming = useAppStore((s) => s.upcoming);
   const plan = useAppStore((s) => s.plan);
   const paid = isPaidPlan(plan);
-  const { startSession, canStart } = useStartRepliiSession();
+  const { startSession, canStart } = useStartLandedSession();
 
   const filtered = upcoming.filter((call) => {
     if (!searchQuery.trim()) return true;
@@ -31,7 +31,7 @@ export function UpcomingPage() {
             <p className="mt-1 text-[12px] text-zinc-500">
               {paid
                 ? "Calendar sync is rolling out. Request early access and we’ll notify you when it’s ready."
-                : "Upgrade to Pro to link your calendar and get pre-call briefs."}
+                : "Upgrade to Pro to link your calendar and get pre-interview briefs."}
             </p>
           </div>
           <button
@@ -41,8 +41,8 @@ export function UpcomingPage() {
                 onRequestUpgrade();
                 return;
               }
-              void window.replii?.openExternal?.(
-                "mailto:support@replii.ai?subject=Google%20Calendar%20access",
+              void window.landed?.openExternal?.(
+                "mailto:support@landed-ai.com?subject=Google%20Calendar%20access",
               );
             }}
             className="shrink-0 rounded-full border border-zinc-200 px-4 py-2 text-[12px] font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
@@ -62,8 +62,8 @@ export function UpcomingPage() {
             </p>
             <p className="mt-2 text-[13px] text-zinc-500">
               {paid
-                ? "Link your calendar to see pre-call briefs here."
-                : "Upgrade to Pro to see pre-call briefs here."}
+                ? "Link your calendar to see pre-interview briefs here."
+                : "Upgrade to Pro to see pre-interview briefs here."}
             </p>
           </div>
         ) : (
@@ -94,7 +94,7 @@ export function UpcomingPage() {
                   disabled={!canStart}
                   className="rounded-full bg-gradient-to-b from-[#4d9cf8] to-[#3b82f6] px-4 py-2 text-[12px] font-medium text-white shadow-[0_2px_8px_rgba(59,130,246,0.35)] transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Start Replii
+                  Start Landed
                 </button>
               </div>
 

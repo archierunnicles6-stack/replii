@@ -2,13 +2,13 @@ const features = [
   {
     title: "Doesn't join meetings",
     description:
-      "Replii never joins your calls. No bots, no extra guests on the participant list.",
+      "Landed never joins your calls. No bots, no extra guests on the participant list.",
     icon: "👤",
   },
   {
     title: "Logged for managers",
     description:
-      "Every call is saved with transcripts, suggestions used, and deal scores — ready for manager review.",
+      "Every call is saved with transcripts, suggestions used, and interview scores — ready for manager review.",
     icon: "👁",
   },
   {

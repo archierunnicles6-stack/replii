@@ -73,7 +73,7 @@ function createRecognition(language: string): SpeechRecognitionInstance | null {
 export function useSpeechRecognition(
   active: boolean,
   meetingLanguage = "English",
-  defaultSpeaker: TranscriptLine["speaker"] = "Prospect",
+  defaultSpeaker: TranscriptLine["speaker"] = "Interviewer",
   options: { commitLines?: boolean } = {},
 ) {
   const commitLines = options.commitLines ?? true;
@@ -150,7 +150,7 @@ export function useSpeechRecognition(
       if (event.error === "no-speech" || event.error === "aborted") return;
 
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-        void window.replii?.getPermissionStatus?.().then((status) => {
+        void window.landed?.getPermissionStatus?.().then((status) => {
           if (status?.microphone) {
             // Web Speech often false-positives in Electron when macOS mic is already granted.
             setError(null);
@@ -203,10 +203,10 @@ export function useSpeechRecognition(
     if (!sessionStartRef.current) sessionStartRef.current = Date.now();
 
     void (async () => {
-      await window.replii?.ensureMicrophone?.();
+      await window.landed?.ensureMicrophone?.();
       if (!activeRef.current || !recognitionRef.current) return;
 
-      const status = await window.replii?.getPermissionStatus?.();
+      const status = await window.landed?.getPermissionStatus?.();
       if (!status?.microphone) {
         setError("not-allowed");
         return;

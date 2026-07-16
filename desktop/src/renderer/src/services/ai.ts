@@ -1,7 +1,7 @@
 import { OPENAI_LIMITS } from "../lib/openai-config";
 import { isDirectQuestion } from "./transcript";
 import { formatScreenContextBlock } from "./screen-context";
-import { getRepliiSuggestion } from "./replii-suggest";
+import { getLandedSuggestion } from "./landed-suggest";
 
 export type QuickAction =
   | "say"
@@ -14,7 +14,7 @@ export type QuickAction =
 
 export interface TranscriptLine {
   id: string;
-  speaker: "You" | "Prospect" | "Other";
+  speaker: "You" | "Interviewer" | "Other";
   text: string;
   timestamp: number;
 }
@@ -72,7 +72,7 @@ function buildPrompt(
         ...transcript,
         {
           id: "interim-live",
-          speaker: "Prospect" as const,
+          speaker: "Interviewer" as const,
           text: options.interimText.trim(),
           timestamp: transcript[transcript.length - 1]?.timestamp ?? 0,
         },
@@ -100,7 +100,7 @@ function buildPrompt(
   };
 
   const smartHint = options.smartMode
-    ? "\nSmart mode ON — the rep is on a live sales call. Give exact words they can say next. No preamble, no bullet lists. Under 3 sentences."
+    ? "\nSmart mode ON — the rep is on a live interview. Give exact words they can say next. No preamble, no bullet lists. Under 3 sentences."
     : "";
 
   const liveQuestion =
@@ -122,14 +122,14 @@ function buildPrompt(
   return `${prompts[action]}${smartHint}${questionHint}${langHint}\n\nTranscript:\n${recent || "(Conversation just started — give proactive help.)"}${screenBlock}`;
 }
 
-export async function askReplii(
+export async function askLanded(
   action: QuickAction,
   transcript: TranscriptLine[],
   options: AskOptions = {},
 ): Promise<string> {
   const system =
     options.systemPrompt ??
-    "You are Replii, a fast AI meeting assistant. Be extremely concise. Give words the user can say or do immediately. No preamble.";
+    "You are Landed, a fast AI meeting assistant. Be extremely concise. Give words the user can say or do immediately. No preamble.";
 
   try {
     const { apiPostJson } = await import("../lib/api-client");
@@ -160,7 +160,7 @@ export async function askReplii(
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") throw err;
     console.error(
-      "[replii] Assist API error:",
+      "[landed] Assist API error:",
       err instanceof Error ? err.message : "failed",
     );
   }
@@ -194,7 +194,7 @@ export const EMPTY_SESSION_PLACEHOLDER: MeetingSummaryResult = {
       heading: "Summary",
       format: "paragraphs",
       items: [
-        "No transcript was captured for this session, so Replii could not generate a summary. Start a new session with your microphone enabled to record the conversation.",
+        "No transcript was captured for this session, so Landed could not generate a summary. Start a new session with your microphone enabled to record the conversation.",
       ],
     },
   ],
@@ -260,7 +260,7 @@ export async function generateMeetingSummary(
     }
   } catch (err) {
     console.error(
-      "[replii] Meeting summary API error:",
+      "[landed] Meeting summary API error:",
       err instanceof Error ? err.message : "failed",
     );
   }
@@ -307,11 +307,11 @@ export const TEST_PROSPECT_LINES = [
   "We don't really have budget right now",
 ];
 
-export async function testRepliiSuggestion(
-  prospectText: string,
+export async function testLandedSuggestion(
+  interviewerText: string,
   options: { coachingContext?: string; product?: string } = {},
 ): Promise<TestSuggestionResult | null> {
-  const result = await getRepliiSuggestion(prospectText, [], {
+  const result = await getLandedSuggestion(interviewerText, [], {
     coachingContext: options.coachingContext,
     product: options.product,
   });

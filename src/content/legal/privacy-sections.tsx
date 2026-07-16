@@ -28,7 +28,7 @@ export const privacySections: LegalSection[] = [
           Services.
         </LegalP>
         <LegalP>
-          Each of our Customers, not Replii, controls what information about you
+          Each of our Customers, not Landed, controls what information about you
           is collected by the Services on behalf of such Customer. For detailed
           privacy information applicable to situations where a Customer who uses
           the Services is the controller, please reach out to the respective
@@ -80,7 +80,7 @@ export const privacySections: LegalSection[] = [
           <LegalLi>
             <LegalStrong>Recordings and Other Customer Data.</LegalStrong> In
             using our Services, our customers may submit or upload, or instruct
-            Replii to collect, audio recordings, transcriptions, screen captures,
+            Landed to collect, audio recordings, transcriptions, screen captures,
             seek customer support, or provide other Customer Data (defined in
             our Terms of Service) to us. Our use of and processing of Customer
             Data is governed by our Terms of Service or other services agreement
@@ -97,7 +97,7 @@ export const privacySections: LegalSection[] = [
           <LegalLi>
             <LegalStrong>Other Information You Provide.</LegalStrong> We receive
             other information from you when you choose to interact with us in
-            other ways when you contact us for support or sales (for example via
+            other ways when you contact us for support or billing (for example via
             email), or when you communicate with us about the Services.
           </LegalLi>
         </LegalUl>
@@ -218,7 +218,7 @@ export const privacySections: LegalSection[] = [
           <LegalLi>When required by law or to respond to legal process</LegalLi>
           <LegalLi>
             To protect our users, other individuals&apos; lives, and/or the rights
-            or property of Replii
+            or property of Landed
           </LegalLi>
           <LegalLi>To maintain the security of the Services</LegalLi>
           <LegalLi>
@@ -406,7 +406,7 @@ export const privacySections: LegalSection[] = [
         </LegalP>
         <LegalP>
           We may use some of the information we collect for marketing purposes,
-          including to send you promotional communications about new Replii
+          including to send you promotional communications about new Landed
           features, products, events, or other opportunities. If you wish to stop
           receiving these communications or to opt out of use of your information
           for these purposes, please follow the opt-out instructions, such as
@@ -484,7 +484,7 @@ export const privacySections: LegalSection[] = [
 
         <LegalH3>International Transfers</LegalH3>
         <LegalP>
-          Replii is operated from the United Kingdom. The Services are controlled
+          Landed is operated from the United Kingdom. The Services are controlled
           and operated by us primarily under the laws of England and Wales. Your
           Personal Information may be stored and processed in the United Kingdom,
           the European Economic Area, the United States, or other countries where

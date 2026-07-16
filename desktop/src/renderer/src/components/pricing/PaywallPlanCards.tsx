@@ -214,7 +214,7 @@ export function EnterprisePlanCard({
           onClick={onContactSales}
           className="flex h-[52px] w-full items-center justify-center rounded-2xl bg-gradient-to-b from-[#5aa7f9] to-[#3b82f6] text-[15px] font-semibold text-white transition-opacity hover:opacity-95"
         >
-          Contact Sales
+          Contact us
         </button>
       </div>
     </div>

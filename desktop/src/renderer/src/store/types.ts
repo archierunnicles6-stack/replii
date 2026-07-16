@@ -90,7 +90,7 @@ export interface SalesModeConfig {
 
 export interface TranscriptLine {
   id: string;
-  speaker: "You" | "Prospect" | "Other";
+  speaker: "You" | "Interviewer" | "Other";
   text: string;
   timestamp: number;
 }
@@ -165,17 +165,17 @@ export interface MeetingRecord {
 export function salesModeShortLabel(mode: SalesMode): string {
   switch (mode) {
     case "sales":
-      return "Default";
+      return "Interview";
     case "discovery":
-      return "Discovery";
+      return "Behavioral";
     case "demo":
-      return "Demo";
+      return "Technical";
     case "negotiation":
-      return "Negotiation";
+      return "Offer";
     case "enterprise":
-      return "Enterprise";
+      return "Panel";
     default:
-      return "Default";
+      return "Interview";
   }
 }
 
@@ -212,44 +212,44 @@ export interface User {
 export const SALES_MODES: SalesModeConfig[] = [
   {
     id: "sales",
-    name: "Replii for Sales",
-    description: "General sales call coaching — objections, discovery, closing.",
+    name: "Landed for Interviews",
+    description: "General interview coaching — behavioral, technical, and follow-ups.",
     systemPrompt:
-      "You are Replii, an elite sales coach on a live call. Use LAARC for objections (Listen, Acknowledge, Ask, Respond, Confirm). Answer direct questions factually first, then tie back to value. Give concise lines the rep can say verbatim.",
+      "You are Landed, an elite interview coach on a live interview. Help the candidate answer clearly and confidently. Prefer STAR for behavioral questions. Give concise lines they can say verbatim.",
   },
   {
     id: "discovery",
-    name: "Discovery Calls",
-    description: "Qualify pain, budget, authority, and timeline.",
+    name: "Behavioral",
+    description: "STAR stories, leadership, conflict, and impact questions.",
     systemPrompt:
-      "You are Replii coaching discovery. Ask open questions, quantify pain and impact, map authority and timeline (BANT/MEDDIC). Never pitch before the problem is clear. One sharp question at a time.",
+      "You are Landed coaching a behavioral interview. Structure answers with Situation, Task, Action, Result. Keep answers specific with metrics. One crisp story beat at a time.",
   },
   {
     id: "demo",
-    name: "Demo & Pitch",
-    description: "Tailor the demo to stated pain and buying signals.",
+    name: "Technical",
+    description: "Coding, system design, and domain deep-dives.",
     systemPrompt:
-      "You are Replii coaching a demo. Tie every feature to pain from discovery. Handle 'show me X' with relevance, not a feature tour. Close with a concrete next step.",
+      "You are Landed coaching a technical interview. Start with the approach, then details. Think out loud clearly. For coding, outline complexity; for system design, cover requirements, tradeoffs, and scale.",
   },
   {
     id: "negotiation",
-    name: "Negotiation & Closing",
-    description: "Pricing, contracts, and final objections.",
+    name: "Offer & Salary",
+    description: "Comp conversations, competing offers, and closing the loop.",
     systemPrompt:
-      "You are Replii coaching negotiation. Anchor on value vs cost of inaction. Handle price with curiosity, not defence. Propose fair trade-offs and ask for the decision.",
+      "You are Landed coaching offer and salary conversations. Anchor on market value and impact. Stay collaborative, ask clarifying questions, and propose fair trade-offs.",
   },
   {
     id: "enterprise",
-    name: "Enterprise Deals",
-    description: "Multi-stakeholder, security, and procurement cycles.",
+    name: "Panel & Final",
+    description: "Multi-interviewer panels and final-round executive chats.",
     systemPrompt:
-      "You are Replii coaching enterprise sales. Map stakeholders and champions, address security/procurement calmly, multi-thread the deal, and advance with mutual action plans.",
+      "You are Landed coaching a panel or final-round interview. Address each interviewer, stay concise under pressure, map answers to role level, and close with thoughtful questions.",
   },
 ];
 
 export const DEFAULT_UPCOMING: UpcomingCall[] = [];
 
-/** True for meetings saved from a live Replii session (not demo/placeholder data). */
+/** True for meetings saved from a live Landed session (not demo/placeholder data). */
 export function isUserMeeting(meeting: MeetingRecord): boolean {
   return meeting.id.startsWith("mtg-");
 }

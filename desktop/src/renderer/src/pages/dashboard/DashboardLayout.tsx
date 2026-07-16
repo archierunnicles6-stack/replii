@@ -8,7 +8,7 @@ import { UpgradeModal } from "../../components/pricing/UpgradeModal";
 import { AI_DISCLAIMER_SHORT } from "../../lib/ai-disclaimer";
 import { useBillingSync } from "../../hooks/useBillingSync";
 import { useContentProtectionSync } from "../../hooks/useContentProtectionSync";
-import { useStartRepliiSession } from "../../hooks/useStartRepliiSession";
+import { useStartLandedSession } from "../../hooks/useStartLandedSession";
 import { rehydrateAppStoreFromStorage, syncPlanLimitsToMain, useAppStore } from "../../store/useAppStore";
 
 const SUB_PAGE_PATHS: string[] = ["/meetings"];
@@ -23,7 +23,7 @@ export function DashboardLayout() {
   const [upgradeContext, setUpgradeContext] = useState<string | undefined>();
   const { setSessionActive } = useAppStore();
   const { startSession, canStart, sessionActive, overlayTimeRemainingLabel, isPaid } =
-    useStartRepliiSession();
+    useStartLandedSession();
 
   const isSubPage = SUB_PAGE_PATHS.some((p) => location.pathname.startsWith(p));
   const isCalendarPage = CALENDAR_PATHS.some((p) => location.pathname.startsWith(p));
@@ -35,11 +35,11 @@ export function DashboardLayout() {
   useBillingSync();
 
   useEffect(() => {
-    void window.replii?.setDashboardLayout?.("dashboard");
+    void window.landed?.setDashboardLayout?.("dashboard");
     void rehydrateAppStoreFromStorage().then(() => {
       syncPlanLimitsToMain();
     });
-    void window.replii?.getSettings?.().then((settings) => {
+    void window.landed?.getSettings?.().then((settings) => {
       if (settings.useCallAudio) {
         useAppStore.getState().setAudioCaptureMode("auto");
       }
@@ -47,7 +47,7 @@ export function DashboardLayout() {
   }, []);
 
   useEffect(() => {
-    return window.replii?.onNavigate?.((path) => {
+    return window.landed?.onNavigate?.((path) => {
       void rehydrateAppStoreFromStorage().then(() => {
         navigate(path.startsWith("/") ? path : `/${path}`);
       });
@@ -55,17 +55,17 @@ export function DashboardLayout() {
   }, [navigate]);
 
   useEffect(() => {
-    return window.replii?.onStoreChanged?.(() => {
+    return window.landed?.onStoreChanged?.(() => {
       void rehydrateAppStoreFromStorage();
     });
   }, []);
 
   useEffect(() => {
-    return window.replii?.onSessionStarted?.(() => setSessionActive(true));
+    return window.landed?.onSessionStarted?.(() => setSessionActive(true));
   }, [setSessionActive]);
 
   useEffect(() => {
-    return window.replii?.onSessionStopped?.(() => {
+    return window.landed?.onSessionStopped?.(() => {
       void rehydrateAppStoreFromStorage().then(() => {
         setSessionActive(false);
       });
@@ -73,7 +73,7 @@ export function DashboardLayout() {
   }, [setSessionActive]);
 
   useEffect(() => {
-    void window.replii?.getSettings?.().then((s) => {
+    void window.landed?.getSettings?.().then((s) => {
       if (!s.sessionActive) setSessionActive(false);
     });
   }, [setSessionActive]);
@@ -101,7 +101,7 @@ export function DashboardLayout() {
         <>
           <DashboardHeader
             onStartSession={() => void startSession()}
-            onEndSession={() => void window.replii?.requestEndSession?.()}
+            onEndSession={() => void window.landed?.requestEndSession?.()}
             onRequestUpgrade={() => openUpgrade()}
             canStartSession={canStart}
             sessionActive={sessionActive}

@@ -4,11 +4,11 @@ import { OVERLAY_PILL_THEME } from "../hooks/usePillBackdrop";
 import { useOverlayClickThrough } from "../hooks/useOverlayClickThrough";
 import { useFreeOverlayUsageTracker } from "../hooks/useFreeOverlayUsageTracker";
 import {
-  askReplii,
+  askLanded,
   type QuickAction,
   type TranscriptLine,
 } from "../services/ai";
-import { streamRepliiSuggestion } from "../services/replii-suggest";
+import { streamLandedSuggestion } from "../services/landed-suggest";
 import {
   autoTriggerDelayMs,
   buildLiveDisplayText,
@@ -28,7 +28,7 @@ import {
 } from "../lib/company-info";
 import { useContentProtectionSync } from "../hooks/useContentProtectionSync";
 import { createSuggestionRecord } from "../lib/suggestion-tags";
-import { endRepliiSession } from "../lib/end-replii-session";
+import { endLandedSession } from "../lib/end-landed-session";
 import { useAppStore, rehydrateAppStoreFromStorage } from "../store/useAppStore";
 import type { SuggestionRecord } from "../store/types";
 import {
@@ -91,7 +91,7 @@ export function OverlayApp() {
   } = useLiveTranscriptFeed(feedActive);
 
   const clearTranscript = useCallback(() => {
-    window.replii?.clearLiveTranscript?.();
+    window.landed?.clearLiveTranscript?.();
   }, []);
 
   linesRef.current = lines;
@@ -120,7 +120,7 @@ export function OverlayApp() {
     sessionStartRef.current = null;
     suggestionUsesRef.current = 0;
     suggestionsRef.current = [];
-    void window.replii?.setOverlayMode("pill");
+    void window.landed?.setOverlayMode("pill");
     document.documentElement.classList.remove("active-mode");
     document.body.classList.remove("active-mode");
   }, [clearTranscript]);
@@ -136,23 +136,23 @@ export function OverlayApp() {
     suggestionsRef.current = [];
 
     await bootstrapOpenAIKey();
-    const permissions = await window.replii?.getPermissionStatus?.();
+    const permissions = await window.landed?.getPermissionStatus?.();
     if (permissions && !permissions.microphone) {
-      await window.replii?.showMicHelper?.();
-      await window.replii?.ensureMicrophone?.();
+      await window.landed?.showMicHelper?.();
+      await window.landed?.ensureMicrophone?.();
     }
 
     document.documentElement.classList.add("active-mode");
     document.body.classList.add("active-mode");
-    await window.replii?.setOverlayMode("active");
+    await window.landed?.setOverlayMode("active");
     setPhase("active");
     setListening(true);
-    window.replii?.setSessionListening?.(true);
-    window.replii?.requestLiveTranscript?.();
+    window.landed?.setSessionListening?.(true);
+    window.landed?.requestLiveTranscript?.();
   }, []);
 
   useEffect(() => {
-    return window.replii?.onStoreChanged?.(() => {
+    return window.landed?.onStoreChanged?.(() => {
       void rehydrateAppStoreFromStorage();
     });
   }, []);
@@ -160,7 +160,7 @@ export function OverlayApp() {
   useEffect(() => {
     document.documentElement.classList.add("overlay");
     document.body.classList.add("overlay");
-    void window.replii?.getSettings?.().then((s) => {
+    void window.landed?.getSettings?.().then((s) => {
       if (s.sessionActive) void activateListening();
     });
     return () => {
@@ -172,7 +172,7 @@ export function OverlayApp() {
   useContentProtectionSync(true);
 
   useFreeOverlayUsageTracker(phase === "active", () => {
-    void endRepliiSession({
+    void endLandedSession({
       duration: sessionStartRef.current
         ? Math.floor((Date.now() - sessionStartRef.current) / 1000)
         : 0,
@@ -182,20 +182,20 @@ export function OverlayApp() {
       suggestions: suggestionsRef.current,
     }).then(() => {
       // Free-limit users already past the onboarding paywall — open dashboard upgrade.
-      void window.replii?.focusDashboard?.("/");
+      void window.landed?.focusDashboard?.("/");
     });
   });
 
   useEffect(() => {
-    return window.replii?.onSessionStarted?.(() => void activateListening());
+    return window.landed?.onSessionStarted?.(() => void activateListening());
   }, [activateListening]);
 
   useEffect(() => {
-    return window.replii?.onSessionStopped?.(() => resetSessionState());
+    return window.landed?.onSessionStopped?.(() => resetSessionState());
   }, [resetSessionState]);
 
   useEffect(() => {
-    return window.replii?.onShortcutToggle?.(() => {
+    return window.landed?.onShortcutToggle?.(() => {
       setTopPanelHidden((hidden) => !hidden);
     });
   }, []);
@@ -267,7 +267,7 @@ export function OverlayApp() {
       setLoading(true);
       setStreamingText("");
 
-      void streamRepliiSuggestion(text, linesRef.current, {
+      void streamLandedSuggestion(text, linesRef.current, {
         product: aiProduct,
         objections: aiObjections,
         coachingContext: liveCoachingContext,
@@ -300,7 +300,7 @@ export function OverlayApp() {
         })
         .catch((err) => {
           if (err instanceof DOMException && err.name === "AbortError") return;
-          console.error("[replii] Auto suggestion failed:", err);
+          console.error("[landed] Auto suggestion failed:", err);
           setLoading(false);
         })
         .finally(() => {
@@ -330,7 +330,7 @@ export function OverlayApp() {
       let final = "";
 
       try {
-        const response = await askReplii(action, snapshotLines, {
+        const response = await askLanded(action, snapshotLines, {
           customPrompt,
           systemPrompt: assistCoachingContext,
           smartMode,
@@ -347,12 +347,12 @@ export function OverlayApp() {
 
         final = accumulated || response;
         suggestionUsesRef.current += 1;
-        const lastProspect = [...snapshotLines]
+        const lastInterviewer = [...snapshotLines]
           .reverse()
-          .find((l) => l.speaker === "Prospect");
+          .find((l) => l.speaker === "Interviewer");
         recordSuggestion(final, "assist", {
-          triggerText: lastProspect?.text ?? snapshotInterim,
-          transcriptLineId: lastProspect?.id,
+          triggerText: lastInterviewer?.text ?? snapshotInterim,
+          transcriptLineId: lastInterviewer?.id,
         });
         setStreamingText("");
         setActiveSuggestion(final);
@@ -379,11 +379,11 @@ export function OverlayApp() {
   runAssistRef.current = runAssist;
 
   useEffect(() => {
-    return window.replii?.onAssist(() => void runAssist("assist"));
+    return window.landed?.onAssist(() => void runAssist("assist"));
   }, [runAssist]);
 
   useEffect(() => {
-    return window.replii?.onClearSession(() => {
+    return window.landed?.onClearSession(() => {
       clearTranscript();
       setStreamingText("");
       setActiveSuggestion("");
@@ -486,7 +486,7 @@ export function OverlayApp() {
 
     setListening(false);
 
-    await endRepliiSession({
+    await endLandedSession({
       duration,
       transcript: linesRef.current,
       activeMode,
@@ -496,7 +496,7 @@ export function OverlayApp() {
   }, [activeMode]);
 
   useEffect(() => {
-    return window.replii?.onRequestEndSession?.(() => void stopSession());
+    return window.landed?.onRequestEndSession?.(() => void stopSession());
   }, [stopSession]);
 
   if (phase === "idle") return null;
@@ -514,9 +514,9 @@ export function OverlayApp() {
         <div
           ref={topPanelRef}
           className="pointer-events-auto absolute left-4 top-4 flex w-[min(520px,calc(100vw-32px))] flex-col gap-2"
-          onMouseEnter={() => void window.replii?.setIgnoreMouseEvents?.(false)}
+          onMouseEnter={() => void window.landed?.setIgnoreMouseEvents?.(false)}
           onMouseLeave={() =>
-            void window.replii?.setIgnoreMouseEvents?.(true, { forward: true })
+            void window.landed?.setIgnoreMouseEvents?.(true, { forward: true })
           }
         >
           <ListeningPill
@@ -543,18 +543,18 @@ export function OverlayApp() {
       <div
         ref={controlBarRef}
         className="pointer-events-auto absolute bottom-6 left-1/2 w-max max-w-[calc(100vw-32px)] -translate-x-1/2"
-        onMouseEnter={() => void window.replii?.setIgnoreMouseEvents?.(false)}
+        onMouseEnter={() => void window.landed?.setIgnoreMouseEvents?.(false)}
         onMouseLeave={() =>
-          void window.replii?.setIgnoreMouseEvents?.(true, { forward: true })
+          void window.landed?.setIgnoreMouseEvents?.(true, { forward: true })
         }
       >
         <ControlButtons
-          onToggleDashboard={() => void window.replii?.toggleDashboard?.()}
+          onToggleDashboard={() => void window.landed?.toggleDashboard?.()}
           listening={listening}
           onToggleListening={() => {
             const next = !listening;
             setListening(next);
-            window.replii?.setSessionListening?.(next);
+            window.landed?.setSessionListening?.(next);
           }}
           onEndSession={() => void stopSession()}
           pillTheme={pillTheme}

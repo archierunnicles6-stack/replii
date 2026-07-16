@@ -15,8 +15,8 @@ const KEYS = [
 ];
 
 const DEFAULTS = {
-  VITE_LEGAL_BASE_URL: "https://replii.ai",
-  VITE_API_BASE_URL: "https://replii-lac.vercel.app",
+  VITE_LEGAL_BASE_URL: "https://landed-ai.com",
+  VITE_API_BASE_URL: "https://landed-lac.vercel.app",
   VITE_GOOGLE_CLIENT_ID:
     "821453006387-snrakrrq6n17m5pde2nfshmnf8nanmc6.apps.googleusercontent.com",
 };
@@ -38,15 +38,15 @@ for (const key of KEYS) {
 }
 
 if (missing.length > 0) {
-  console.error("[replii] Missing required env for desktop packaging:");
+  console.error("[landed] Missing required env for desktop packaging:");
   for (const key of missing) {
     console.error(`  ${key}`);
   }
   console.error(
-    "[replii] Set GitHub Actions secrets or export vars locally before packaging.",
+    "[landed] Set GitHub Actions secrets or export vars locally before packaging.",
   );
   process.exit(1);
 }
 
 writeFileSync(envPath, `${lines.join("\n")}\n`, "utf8");
-console.log(`[replii] Wrote ${envPath} for packaging (${KEYS.length} public keys).`);
+console.log(`[landed] Wrote ${envPath} for packaging (${KEYS.length} public keys).`);

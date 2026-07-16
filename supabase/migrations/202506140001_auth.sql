@@ -1,4 +1,4 @@
--- Replii auth bootstrap: profiles + signup trigger + avatar storage
+-- Landed auth bootstrap: profiles + signup trigger + avatar storage
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 

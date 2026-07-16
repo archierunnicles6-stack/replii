@@ -7,7 +7,7 @@ import {
 } from "../store/types";
 import { syncPlanLimitsToMain, useAppStore } from "../store/useAppStore";
 
-export function useStartRepliiSession() {
+export function useStartLandedSession() {
   const plan = useAppStore((s) => s.plan);
   const freeOverlaySecondsUsed = useAppStore((s) => s.freeOverlaySecondsUsed);
   const sessionActive = useAppStore((s) => s.sessionActive);
@@ -25,35 +25,35 @@ export function useStartRepliiSession() {
   const startSession = useCallback(async () => {
     const state = useAppStore.getState();
     if (state.sessionActive) {
-      void window.replii?.show?.();
+      void window.landed?.show?.();
       return true;
     }
 
     const { plan: currentPlan, freeOverlaySecondsUsed: used } = state;
     if (!canStartSession(currentPlan, used)) {
-      console.warn("[replii] Cannot start — free overlay time limit reached.");
+      console.warn("[landed] Cannot start — free overlay time limit reached.");
       return false;
     }
 
     await syncPlanLimitsToMain();
 
-    const permissions = await window.replii?.getPermissionStatus?.();
+    const permissions = await window.landed?.getPermissionStatus?.();
     if (permissions && !permissions.microphone) {
-      const granted = await window.replii?.ensureMicrophone?.();
+      const granted = await window.landed?.ensureMicrophone?.();
       if (!granted) {
-        await window.replii?.showMicHelper?.();
+        await window.landed?.showMicHelper?.();
         return false;
       }
     }
 
-    if (!window.replii?.startSession) {
-      console.error("[replii] startSession unavailable — run inside the Electron app.");
+    if (!window.landed?.startSession) {
+      console.error("[landed] startSession unavailable — run inside the Electron app.");
       return false;
     }
 
-    const started = await window.replii.startSession();
+    const started = await window.landed.startSession();
     if (!started) {
-      console.warn("[replii] Session start blocked — check free overlay time limit.");
+      console.warn("[landed] Session start blocked — check free overlay time limit.");
       return false;
     }
 

@@ -10,27 +10,27 @@ export type FaqItem = {
 const defaultFaqs: FaqItem[] = [
   {
     q: "Why real-time vs. a regular AI notetaker?",
-    a: "Most AI tools summarize calls after they end. Replii coaches you during the call — when you actually need the words. It's the difference between a post-game recap and a coach in your ear.",
+    a: "Most AI tools summarize interviews after they end. Landed coaches you during the interview — when you actually need the words. It's the difference between a post-game recap and a coach in your ear.",
   },
   {
-    q: "Who is Replii for?",
-    a: "Replii is built for sales reps, account executives, and founders who run live calls and want sharper responses without sounding scripted.",
+    q: "Who is Landed for?",
+    a: "Landed is built for candidates preparing for live interviews — behavioral, technical, and panel — who want sharper answers without sounding scripted.",
   },
   {
-    q: "Is Replii free?",
-    a: "Replii offers a free starter tier with limited AI responses. Pro unlocks unlimited coaching, custom playbooks, and priority support.",
+    q: "Is Landed free?",
+    a: "Landed offers a free starter tier with limited AI responses. Pro unlocks unlimited coaching, custom playbooks, and priority support.",
   },
   {
-    q: "Is my call history saved?",
-    a: "Every call is saved with transcripts, coaching suggestions, and deal scores. Review past sessions in your dashboard to see what worked.",
+    q: "Is my interview history saved?",
+    a: "Every session can be saved with transcripts and coaching suggestions. Review past sessions in your dashboard to see what worked.",
   },
   {
     q: "What languages and apps are supported?",
-    a: "Replii works on macOS with Zoom, Google Meet, Microsoft Teams, Webex, and any browser-based calling tool. Real-time transcription is available across 12+ languages.",
+    a: "Landed works on macOS and Windows with Zoom, Google Meet, Microsoft Teams, Webex, and browser-based interview tools. Real-time transcription is available across 12+ languages.",
   },
   {
     q: "Can I talk to customer support?",
-    a: "Yes. Pro subscribers get priority support. Email us anytime at support@replii.ai.",
+    a: "Yes. Pro subscribers get priority support. Email us anytime at support@landed-ai.com.",
   },
 ];
 

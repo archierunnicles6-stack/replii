@@ -24,13 +24,14 @@ export function CTA({
       <div className="relative mx-auto flex max-w-[1200px] items-center justify-between gap-12 px-6 py-24 md:py-32">
         <div className="max-w-[560px]">
           <h2 className="text-[2rem] font-semibold leading-[1.15] tracking-[-0.03em] text-[#0a0a0a] md:text-[2.5rem]">
-            Sales AI that helps during the call, not after.
+            Interview AI that helps during the call, not after.
           </h2>
           <p className="mt-4 text-[16px] text-[#6b7c93] md:text-[17px]">
-            Try Replii on your next call today.
+            Try Landed on your next interview today.
           </p>
-          <div className="mt-8">
-            <DownloadLink />
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <DownloadLink platform="mac" />
+            <DownloadLink platform="windows" />
           </div>
         </div>
 

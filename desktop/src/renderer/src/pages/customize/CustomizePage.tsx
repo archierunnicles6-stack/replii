@@ -44,13 +44,13 @@ export function CustomizePage() {
   return (
     <div className="max-w-2xl">
       <PageHeader
-        title="Customize Replii"
-        description="Tailor Replii for your sales motion — pick a mode, edit the system prompt, and upload playbooks."
+        title="Customize Landed"
+        description="Tailor Landed for your interview prep — pick a mode, edit the system prompt, and upload playbooks."
       />
 
       <section className="mb-8">
         <h2 className="text-[12px] font-semibold uppercase tracking-wider text-zinc-400">
-          Sales mode
+          Interview mode
         </h2>
         <p className="mt-1 text-[13px] text-zinc-500">
           Active mode appears in the overlay dropdown during live sessions.
@@ -66,7 +66,7 @@ export function CustomizePage() {
               }}
               className={`rounded-2xl border p-4 text-left transition-all ${
                 activeMode === mode.id
-                  ? "border-replii-400 bg-replii-50 ring-2 ring-replii-200"
+                  ? "border-landed-400 bg-landed-50 ring-2 ring-landed-200"
                   : "border-zinc-200 bg-white hover:border-zinc-300"
               }`}
             >
@@ -105,7 +105,7 @@ export function CustomizePage() {
           Knowledge base
         </h2>
         <p className="mt-1 text-[13px] text-zinc-500">
-          Upload sales scripts, battlecards, and pricing docs (max{" "}
+          Upload resume notes, STAR stories, and prep docs, and pricing docs (max{" "}
           {MAX_KNOWLEDGE_DOCS}). Also available in Settings → Personalise.
         </p>
         <input
@@ -119,7 +119,7 @@ export function CustomizePage() {
           {...dropzoneProps}
           className={`mt-4 rounded-2xl border border-dashed p-8 text-center transition-colors ${
             isDragging && canUpload
-              ? "border-replii-400 bg-replii-50 ring-2 ring-replii-200"
+              ? "border-landed-400 bg-landed-50 ring-2 ring-landed-200"
               : "border-zinc-300 bg-zinc-50"
           }`}
         >

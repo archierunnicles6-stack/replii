@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { normalizeTranscriptText } from "@/lib/transcript";
-import type { TranscriptLine } from "@/types/replii";
+import type { TranscriptLine } from "@/types/landed";
 
 const CHUNK_MS = 2000;
 const MIN_BYTES = 80;
@@ -41,7 +41,7 @@ export function useTabAudio(active: boolean) {
         ...prev,
         {
           id: `tab-${Date.now()}-${Math.random()}`,
-          speaker: "Prospect" as const,
+          speaker: "Interviewer" as const,
           text: trimmed,
           timestamp: Math.floor((Date.now() - start) / 1000),
         },

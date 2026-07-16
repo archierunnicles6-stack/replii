@@ -3,7 +3,7 @@ import Image from "next/image";
 const MARK = { width: 490, height: 490 } as const;
 const ICON = { width: 28, height: 28 } as const;
 
-export function RepliiLogo({
+export function LandedLogo({
   className = "h-7 w-7",
   variant = "icon",
   tone = "dark",
@@ -21,13 +21,13 @@ export function RepliiLogo({
           tone === "light" ? "text-white" : "text-zinc-900"
         } ${className || "text-[28px] leading-none"}`}
       >
-        Replii
+        Landed
       </span>
     );
   }
 
   if (variant === "mark") {
-    const src = tone === "light" ? "/replii-mark.png" : "/replii-logo.png";
+    const src = tone === "light" ? "/landed-mark.png" : "/landed-logo.png";
     return (
       <Image
         src={src}
@@ -43,7 +43,7 @@ export function RepliiLogo({
 
   return (
     <Image
-      src={tone === "light" ? "/replii-mark.png" : "/replii-logo.png"}
+      src={tone === "light" ? "/landed-mark.png" : "/landed-logo.png"}
       alt=""
       width={ICON.width}
       height={ICON.height}

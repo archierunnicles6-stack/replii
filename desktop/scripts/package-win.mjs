@@ -7,16 +7,16 @@ const desktopRoot = path.join(__dirname, "..");
 
 if (process.platform !== "win32") {
   console.error(
-    "[replii] Replii-Setup.exe must be built on Windows (NSIS does not run on macOS/Linux).",
+    "[landed] Landed-Setup.exe must be built on Windows (NSIS does not run on macOS/Linux).",
   );
   console.error(
-    "[replii] Publish via GitHub Actions: push .github/workflows/desktop-release.yml, then run the Desktop Release workflow.",
+    "[landed] Publish via GitHub Actions: push .github/workflows/desktop-release.yml, then run the Desktop Release workflow.",
   );
   process.exit(1);
 }
 
 function run(label, command, args, { useShell = false } = {}) {
-  console.log(`[replii] ${label}…`);
+  console.log(`[landed] ${label}…`);
   const result = spawnSync(command, args, {
     cwd: desktopRoot,
     stdio: "inherit",

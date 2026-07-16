@@ -3,23 +3,23 @@ import { OverlayMockupCompact } from "./OverlayMockup";
 const steps = [
   {
     number: "01",
-    title: "Replii listens to the conversation",
+    title: "Landed listens to the conversation",
     description:
-      "It picks up what your prospect says in real time — objections, questions, buying signals — so it can coach you when you need it.",
+      "It picks up what your interviewer says in real time — questions, follow-ups, and hard prompts — so it can coach you when you need it.",
     visual: "listening",
   },
   {
     number: "02",
     title: "You get the exact words to say",
     description:
-      "When your prospect finishes speaking, Replii surfaces one sharp response suggestion. No scripts. No rambling. Just what to say next.",
+      "When your interviewer finishes speaking, Landed surfaces one sharp response suggestion. No scripts. No rambling. Just what to say next.",
     visual: "suggestion",
   },
   {
     number: "03",
-    title: "Every call logged for review",
+    title: "Every interview logged for review",
     description:
-      "Transcripts, suggestions used, and deal scores are saved after each call — so managers can coach reps on what actually worked.",
+      "Transcripts, suggestions used, and interview scores are saved after each session — so you can review what worked and improve for next time.",
     visual: "review",
   },
 ];
@@ -30,7 +30,7 @@ export function HowItWorks() {
       <div className="mx-auto max-w-6xl px-6 py-24 md:py-32">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-semibold tracking-tight text-zinc-900 md:text-4xl">
-            How Replii helps during a call
+            How Landed helps during an interview
           </h2>
           <div className="mx-auto my-5 h-px w-12 bg-zinc-300" />
         </div>
@@ -44,7 +44,7 @@ export function HowItWorks() {
               }`}
             >
               <div>
-                <span className="text-[12px] font-semibold uppercase tracking-wider text-replii-500">
+                <span className="text-[12px] font-semibold uppercase tracking-wider text-landed-500">
                   {step.number}
                 </span>
                 <h3 className="mt-3 text-2xl font-semibold tracking-tight text-zinc-900">
@@ -80,15 +80,15 @@ function ListeningVisual() {
       </div>
       <div className="mt-6 space-y-3">
         {[
-          { speaker: "Prospect", text: "We're already using a competitor..." },
-          { speaker: "You", text: "Tell me more about what's working." },
-          { speaker: "Prospect", text: "Price is the main concern right now." },
+          { speaker: "Interviewer", text: "Tell me about a time you failed..." },
+          { speaker: "You", text: "On my last launch we missed a deadline — here's what I changed." },
+          { speaker: "Interviewer", text: "What would you do differently now?" },
         ].map((line, i) => (
           <div
             key={i}
             className={`rounded-lg px-3 py-2 text-[13px] ${
-              line.speaker === "Prospect"
-                ? "bg-replii-50 text-replii-800"
+              line.speaker === "Interviewer"
+                ? "bg-landed-50 text-landed-800"
                 : "bg-zinc-100 text-zinc-600"
             }`}
           >
@@ -108,8 +108,8 @@ function SuggestionVisual() {
     <div className="w-full max-w-sm">
       <OverlayMockupCompact />
       <div className="mt-3 rounded-[14px] border border-zinc-200 bg-white p-4 shadow-sm">
-        <div className="rounded-[10px] border border-replii-200 bg-replii-50 p-3">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-replii-600">
+        <div className="rounded-[10px] border border-landed-200 bg-landed-50 p-3">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-landed-600">
             Say this
           </p>
           <p className="mt-1.5 text-[13px] leading-relaxed text-zinc-800">

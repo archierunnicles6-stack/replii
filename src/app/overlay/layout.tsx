@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Replii — Live Demo",
+  title: "Landed — Live Demo",
   description:
-    "Try Replii's real-time sales coaching demo. Mock call audio streams in and GPT suggests what to say next.",
+    "Try Landed's real-time interview coaching demo. Mock call audio streams in and GPT suggests what to say next.",
 };
 
 export default function OverlayLayout({

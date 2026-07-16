@@ -1,4 +1,4 @@
-import type { TranscriptLine } from "@/types/replii";
+import type { TranscriptLine } from "@/types/landed";
 import {
   hasObjectionSignal,
   isDirectQuestion,
@@ -158,7 +158,7 @@ export function evaluateSuggestionTrigger(
   const screenUsable = hasReadableScreenContext(input.screenContent);
   const preferSales =
     input.hasSystemAudio &&
-    (input.line?.speaker === "Prospect" || hasSalesSignal(text));
+    (input.line?.speaker === "Interviewer" || hasSalesSignal(text));
 
   if (question || strong) {
     return {
@@ -167,7 +167,7 @@ export function evaluateSuggestionTrigger(
     };
   }
 
-  if (input.hasSystemAudio && input.line?.speaker === "Prospect" && text.length >= 8) {
+  if (input.hasSystemAudio && input.line?.speaker === "Interviewer" && text.length >= 8) {
     return {
       kind: "generate",
       hint: detectContentHint(text, input.screenContent, true),
@@ -200,7 +200,7 @@ export function shouldAutoSuggestLine(
   if (!text) return false;
   if (isDirectQuestion(text)) return true;
   if (hasStrongIntent(text)) return true;
-  if (line.speaker === "Prospect" && hasSystemAudio) return text.length >= 8;
+  if (line.speaker === "Interviewer" && hasSystemAudio) return text.length >= 8;
   if (!hasSystemAudio && hasMic && text.length >= 8) return true;
   return false;
 }

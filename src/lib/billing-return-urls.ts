@@ -1,7 +1,7 @@
 const ALLOWED_WEB_ORIGINS = new Set([
-  "https://replii.ai",
-  "https://www.replii.ai",
-  "https://replii-lac.vercel.app",
+  "https://landed-ai.com",
+  "https://www.landed-ai.com",
+  "https://landed-lac.vercel.app",
 ]);
 
 export function isAllowedWebReturnUrl(raw: string): boolean {
@@ -39,7 +39,7 @@ export function safeBillingPageUrl(
   return `${origin.replace(/\/$/, "")}${fallbackPath.startsWith("/") ? fallbackPath : `/${fallbackPath}`}`;
 }
 
-/** Rewrite replii:// billing callbacks to the web success page Stripe can redirect to. */
+/** Rewrite landed:// billing callbacks to the web success page Stripe can redirect to. */
 export function normalizeBillingReturnUrl(
   url: string | undefined,
   origin: string,
@@ -54,9 +54,9 @@ export function normalizeBillingReturnUrl(
   const raw = url?.trim();
   if (!raw) return fallback;
 
-  if (raw.startsWith("replii://")) {
+  if (raw.startsWith("landed://")) {
     try {
-      const parsed = new URL(raw.replace(/^replii:/, "https:"));
+      const parsed = new URL(raw.replace(/^landed:/, "https:"));
       const params = new URLSearchParams(parsed.search);
       if (defaults.plan && !params.has("plan")) params.set("plan", defaults.plan);
       if (!params.has("to")) params.set("to", defaults.to ?? "billing");

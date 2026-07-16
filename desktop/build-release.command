@@ -1,5 +1,5 @@
 #!/bin/bash
-# Double-click this file to build a signed + notarized Replii.dmg.
+# Double-click this file to build a signed + notarized Landed.dmg.
 # Secrets are read from .release-secrets.local (gitignored — never committed).
 
 set -euo pipefail
@@ -17,7 +17,7 @@ if [[ ! -f .release-secrets.local ]]; then
   exit 1
 fi
 
-echo "Building Replii… (passwords stay on this Mac only)"
+echo "Building Landed… (passwords stay on this Mac only)"
 echo ""
 echo "If macOS asks for Keychain access:"
 echo "  → Enter YOUR MAC LOGIN PASSWORD (not the Apple app-specific password)"
@@ -27,5 +27,5 @@ echo ""
 npm run package:mac:release
 
 echo ""
-echo "Done. If successful, open: $(pwd)/release/Replii.dmg"
+echo "Done. If successful, open: $(pwd)/release/Landed.dmg"
 read -r -p "Press Enter to close…"

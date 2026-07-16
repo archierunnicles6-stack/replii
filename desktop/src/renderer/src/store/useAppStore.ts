@@ -51,7 +51,7 @@ const FAKE_SUMMARY_MARKERS = [
   "Review the transcript and follow up on open items",
 ];
 const EMPTY_SUMMARY_MESSAGE =
-  "No transcript was captured for this session, so Replii could not generate a summary. Start a new session with your microphone enabled to record the conversation.";
+  "No transcript was captured for this session, so Landed could not generate a summary. Start a new session with your microphone enabled to record the conversation.";
 const SUMMARY_UNAVAILABLE_MESSAGE =
   "Add your OpenAI API key to generate an AI summary.";
 
@@ -644,7 +644,7 @@ export const useAppStore = create<AppState>()(
       },
     }),
     {
-      name: "replii-app-storage",
+      name: "landed-app-storage",
       version: 15,
       migrate: (persisted, version) => {
         const state = persisted as Record<string, unknown>;
@@ -898,20 +898,20 @@ export async function rehydrateAppStoreFromStorage(): Promise<void> {
 
 /** Notify other Electron windows to rehydrate after a store write in this window. */
 export function notifyAppStoreChanged(): void {
-  void window.replii?.notifyStoreChanged?.();
+  void window.landed?.notifyStoreChanged?.();
   syncPlanLimitsToMain();
 }
 
 /** Sync plan limits to the main process for hard enforcement at session start. */
 export async function syncPlanLimitsToMain(): Promise<void> {
-  if (typeof window === "undefined" || !window.replii?.syncPlanLimits) return;
+  if (typeof window === "undefined" || !window.landed?.syncPlanLimits) return;
   const { plan, freeOverlaySecondsUsed } = useAppStore.getState();
-  await window.replii.syncPlanLimits({ plan, freeOverlaySecondsUsed });
+  await window.landed.syncPlanLimits({ plan, freeOverlaySecondsUsed });
 }
 
 if (typeof window !== "undefined") {
   window.addEventListener("storage", (event) => {
-    if (event.key !== "replii-app-storage") return;
+    if (event.key !== "landed-app-storage") return;
     void rehydrateAppStoreFromStorage();
   });
 }

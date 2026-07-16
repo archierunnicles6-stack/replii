@@ -18,7 +18,7 @@ function parsePlatform(value: string | null): DownloadPlatform {
 }
 
 const LOCAL_CANDIDATES: Record<DownloadPlatform, string[]> = {
-  mac: [MAC_DOWNLOAD_FILENAME, `Replii-${APP_VERSION}-arm64.dmg`],
+  mac: [MAC_DOWNLOAD_FILENAME, `Landed-${APP_VERSION}-arm64.dmg`],
   windows: [WINDOWS_DOWNLOAD_FILENAME],
 };
 

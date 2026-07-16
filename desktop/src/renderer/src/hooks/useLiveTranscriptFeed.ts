@@ -36,7 +36,7 @@ export function useLiveTranscriptFeed(active: boolean): LiveTranscriptFeed {
       return;
     }
 
-    const off = window.replii?.onLiveTranscript?.((state) => {
+    const off = window.landed?.onLiveTranscript?.((state) => {
       setFeed({
         lines: state.lines,
         interim: state.interim,
@@ -51,9 +51,9 @@ export function useLiveTranscriptFeed(active: boolean): LiveTranscriptFeed {
       });
     });
 
-    window.replii?.requestLiveTranscript?.();
+    window.landed?.requestLiveTranscript?.();
     const pollId = window.setInterval(() => {
-      window.replii?.requestLiveTranscript?.();
+      window.landed?.requestLiveTranscript?.();
     }, 250);
 
     return () => {

@@ -1,5 +1,5 @@
 const baseUrl = (
-  import.meta.env.VITE_LEGAL_BASE_URL ?? "https://replii.ai"
+  import.meta.env.VITE_LEGAL_BASE_URL ?? "https://landed-ai.com"
 ).replace(/\/$/, "");
 
 export const legalLinks = {
@@ -11,5 +11,5 @@ export const legalLinks = {
 } as const;
 
 export function openLegalLink(url: string) {
-  void window.replii?.openExternal?.(url);
+  void window.landed?.openExternal?.(url);
 }

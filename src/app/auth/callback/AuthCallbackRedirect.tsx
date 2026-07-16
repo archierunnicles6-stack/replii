@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-/** Forward Supabase OAuth params from the browser to the Replii desktop app. */
+/** Forward Supabase OAuth params from the browser to the Landed desktop app. */
 export function AuthCallbackRedirect() {
   const [opened, setOpened] = useState(false);
   const [deepLink, setDeepLink] = useState<string | null>(null);
@@ -11,7 +11,7 @@ export function AuthCallbackRedirect() {
   useEffect(() => {
     const query = window.location.search;
     const hash = window.location.hash;
-    setDeepLink(`replii://auth/callback${query}${hash}`);
+    setDeepLink(`landed://auth/callback${query}${hash}`);
   }, []);
 
   useEffect(() => {
@@ -31,14 +31,14 @@ export function AuthCallbackRedirect() {
         href={deepLink}
         className="inline-flex h-11 w-full items-center justify-center rounded-full bg-zinc-900 text-[15px] font-medium text-white transition-opacity hover:opacity-90"
       >
-        Open Replii
+        Open Landed
       </a>
       {opened ? (
         <p className="text-[13px] leading-relaxed text-zinc-500">
-          If Replii did not open automatically, click the button above or switch back to the
-          Replii app. Don&apos;t have the app yet?{" "}
+          If Landed did not open automatically, click the button above or switch back to the
+          Landed app. Don&apos;t have the app yet?{" "}
           <Link href="/download" className="font-medium text-zinc-800 underline-offset-2 hover:underline">
-            Download Replii
+            Download Landed
           </Link>
           .
         </p>

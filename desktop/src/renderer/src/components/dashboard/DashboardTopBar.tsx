@@ -150,7 +150,7 @@ export function DashboardTopBar({
             {sessionActive ? (
               <button
                 type="button"
-                onClick={() => void window.replii?.requestEndSession?.()}
+                onClick={() => void window.landed?.requestEndSession?.()}
                 className="shrink-0 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-[12px] font-medium text-red-700 transition-colors hover:bg-red-100"
               >
                 End session

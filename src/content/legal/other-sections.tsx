@@ -16,7 +16,7 @@ export const acceptableUseSections: LegalSection[] = [
         <LegalP>
           This Acceptable Use Policy (&ldquo;<LegalStrong>AUP</LegalStrong>
           &rdquo;) supplements the{" "}
-          <a href={LEGAL_ROUTES.terms} className="text-replii-600 underline">
+          <a href={LEGAL_ROUTES.terms} className="text-landed-600 underline">
             Terms of Service
           </a>{" "}
           and applies to all use of {LEGAL.productName}. Violations may result
@@ -32,7 +32,7 @@ export const acceptableUseSections: LegalSection[] = [
       <>
         <LegalP>
           You may use {LEGAL.productName} only for lawful internal business
-          purposes, such as sales coaching and conversation assistance, in
+          purposes, such as interview coaching and conversation assistance, in
           compliance with applicable law, employer policies, and platform rules.
         </LegalP>
       </>
@@ -56,7 +56,7 @@ export const acceptableUseSections: LegalSection[] = [
             Harass, threaten, defame, discriminate against, or harm any person;
           </LegalLi>
           <LegalLi>
-            Engage in fraud, impersonation, phishing, or deceptive sales
+            Engage in fraud, impersonation, phishing, or deceptive practices
             practices;
           </LegalLi>
           <LegalLi>
@@ -176,7 +176,7 @@ export const cookieSections: LegalSection[] = [
         </LegalP>
         <LegalP>
           <LegalStrong>Cookie inventory (current).</LegalStrong>{" "}
-          <code>replii-cookie-consent</code> (local storage) — stores your consent
+          <code>landed-cookie-consent</code> (local storage) — stores your consent
           preferences; category: strictly necessary / preference; duration until
           you clear site data or update preferences.
         </LegalP>
@@ -193,7 +193,7 @@ export const cookieSections: LegalSection[] = [
           (including transcripts, settings, and authentication tokens) using
           device storage mechanisms. This local storage is necessary to operate
           the application and is described further in our{" "}
-          <a href={LEGAL_ROUTES.privacy} className="text-replii-600 underline">
+          <a href={LEGAL_ROUTES.privacy} className="text-landed-600 underline">
             Privacy Policy
           </a>
           .

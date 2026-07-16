@@ -4,7 +4,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const repo = "archierunnicles6-stack/replii";
+const repo =
+  process.env.GITHUB_REPOSITORY?.trim() ||
+  process.env.GITHUB_RELEASE_REPO?.trim() ||
+  "";
+if (!repo) {
+  console.error(
+    "Set GITHUB_REPOSITORY or GITHUB_RELEASE_REPO (e.g. owner/name) before syncing secrets.",
+  );
+  process.exit(1);
+}
 const envPath = path.join(repoRoot, "desktop", ".env");
 
 /** Public desktop/client secrets only — never sync OpenAI or service-role keys. */

@@ -44,7 +44,7 @@ export function isDirectQuestion(text: string): boolean {
 }
 
 /** Heuristic for mic-only capture when speakers aren't separated. */
-export function isLikelyProspectUtterance(text: string): boolean {
+export function isLikelyInterviewerUtterance(text: string): boolean {
   const trimmed = normalizeTranscriptText(text);
   if (trimmed.length < 8) return false;
   if (isDirectQuestion(trimmed)) return true;
@@ -92,7 +92,7 @@ export function shouldAutoSuggestLine(
 ): boolean {
   const text = normalizeTranscriptText(line.text);
   if (!text) return false;
-  if (line.speaker === "Prospect") return true;
+  if (line.speaker === "Interviewer") return true;
   if (isDirectQuestion(text)) return true;
   if (!hasSystemAudio && hasMic && text.length >= 15) return true;
   return false;
@@ -137,7 +137,7 @@ export function buildLiveTranscript(
     ...lines,
     {
       id: "interim-live",
-      speaker: "Prospect",
+      speaker: "Interviewer",
       text: trimmedInterim,
       timestamp: last?.timestamp ?? 0,
     },

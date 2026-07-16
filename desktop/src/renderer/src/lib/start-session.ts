@@ -19,7 +19,7 @@ export function getMissingSessionPermissions(
 }
 
 export async function fetchSessionPermissionStatus(): Promise<SessionPermissionStatus | null> {
-  const status = await window.replii?.getPermissionStatus?.({ deep: true });
+  const status = await window.landed?.getPermissionStatus?.({ deep: true });
   if (!status) return null;
   return {
     accessibility: status.accessibility,
@@ -36,11 +36,11 @@ export async function performSessionStart(): Promise<boolean> {
       return false;
     }
 
-    if (!window.replii?.startSession) {
-      console.error("[replii] startSession unavailable — run inside the Electron app.");
+    if (!window.landed?.startSession) {
+      console.error("[landed] startSession unavailable — run inside the Electron app.");
       return false;
     }
-    const recovered = await window.replii.startSession();
+    const recovered = await window.landed.startSession();
     if (recovered) return true;
     // Stale session flag or main process blocked — fall through to a fresh start.
     useAppStore.getState().setSessionActive(false);
@@ -48,20 +48,20 @@ export async function performSessionStart(): Promise<boolean> {
 
   const { plan, freeOverlaySecondsUsed } = useAppStore.getState();
   if (!canStartSession(plan, freeOverlaySecondsUsed)) {
-    console.warn("[replii] Cannot start — free overlay time limit reached.");
+    console.warn("[landed] Cannot start — free overlay time limit reached.");
     return false;
   }
 
   await syncPlanLimitsToMain();
 
-  if (!window.replii?.startSession) {
-    console.error("[replii] startSession unavailable — run inside the Electron app.");
+  if (!window.landed?.startSession) {
+    console.error("[landed] startSession unavailable — run inside the Electron app.");
     return false;
   }
 
-  const started = await window.replii.startSession();
+  const started = await window.landed.startSession();
   if (!started) {
-    console.warn("[replii] Session start blocked — check free overlay time limit.");
+    console.warn("[landed] Session start blocked — check free overlay time limit.");
     return false;
   }
 

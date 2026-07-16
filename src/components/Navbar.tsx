@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { RepliiLogo } from "./RepliiLogo";
+import { LandedLogo } from "./LandedLogo";
 import { DownloadLink } from "./DownloadLink";
 import { PRICING_PAGE_BG_CLASS } from "@/lib/brand";
 
@@ -28,8 +28,8 @@ export function Navbar({
         <Link href="/" className="flex shrink-0 items-center">
           {isLanding ? (
             <Image
-              src="/replii-landing-logo.png"
-              alt="Replii"
+              src="/landed-landing-logo.png"
+              alt="Landed"
               width={LANDING_LOGO.width}
               height={LANDING_LOGO.height}
               priority
@@ -37,11 +37,19 @@ export function Navbar({
               className="h-8 w-auto"
             />
           ) : (
-            <RepliiLogo variant="wordmark" className="h-7 w-auto" />
+            <LandedLogo variant="wordmark" className="h-7 w-auto" />
           )}
         </Link>
 
-        <DownloadLink size="sm" />
+        <div className="flex items-center gap-4 sm:gap-5">
+          <Link
+            href="/pricing"
+            className="text-[14px] font-medium text-[#1a1a1a] transition-colors hover:text-black"
+          >
+            Pricing
+          </Link>
+          <DownloadLink size="sm" />
+        </div>
       </div>
     </header>
   );

@@ -17,15 +17,15 @@ function ensureIco() {
       `python3 -c "from PIL import Image; img=Image.open('${iconPng}').convert('RGBA'); img.save('${iconIco}', format='ICO', sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])"`,
       { stdio: "inherit" },
     );
-    console.log("[replii] Created build/icon.ico");
+    console.log("[landed] Created build/icon.ico");
   } catch {
-    console.warn("[replii] Could not create icon.ico — install Pillow or commit build/icon.ico");
+    console.warn("[landed] Could not create icon.ico — install Pillow or commit build/icon.ico");
   }
 }
 
 if (existsSync(iconPng)) {
   ensureIco();
-  console.log("[replii] Using existing build/icon.png");
+  console.log("[landed] Using existing build/icon.png");
   process.exit(0);
 }
 
@@ -40,9 +40,9 @@ writeFileSync(iconPng, tinyPng);
 
 try {
   execSync(`sips -z 1024 1024 "${iconPng}" --out "${iconPng}"`, { stdio: "ignore" });
-  console.log("[replii] Created placeholder build/icon.png");
+  console.log("[landed] Created placeholder build/icon.png");
 } catch {
-  console.warn("[replii] Could not scale icon — using 1×1 placeholder");
+  console.warn("[landed] Could not scale icon — using 1×1 placeholder");
 }
 
 ensureIco();

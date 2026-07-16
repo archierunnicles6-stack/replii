@@ -1,6 +1,6 @@
-import { REPLII_PRODUCTION_ORIGIN } from "./replii-urls";
+import { LANDED_PRODUCTION_ORIGIN } from "./landed-urls";
 
-export const DEFAULT_API_BASE = REPLII_PRODUCTION_ORIGIN;
+export const DEFAULT_API_BASE = LANDED_PRODUCTION_ORIGIN;
 
 let cachedApiBase: string | null = null;
 let bootstrapPromise: Promise<string> | null = null;
@@ -26,7 +26,7 @@ export async function resolveApiBase(): Promise<string> {
   }
 
   if (!bootstrapPromise) {
-    bootstrapPromise = window.replii
+    bootstrapPromise = window.landed
       ?.getApiBaseUrl?.()
       .then((url) => {
         const trimmed = url?.trim().replace(/\/$/, "");

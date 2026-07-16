@@ -1,7 +1,7 @@
 {
-  "name": "Replii",
-  "short_name": "Replii",
-  "description": "Live AI sales co-pilot — real-time coaching during calls",
+  "name": "Landed",
+  "short_name": "Landed",
+  "description": "Live AI interview coach — real-time coaching during interviews",
   "start_url": "/app",
   "display": "standalone",
   "background_color": "#0a0a0b",

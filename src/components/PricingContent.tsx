@@ -179,7 +179,7 @@ export function PricingContent() {
             <p className="mt-4 text-[13px] text-zinc-500">Custom knowledge for teams.</p>
             <div className="mt-auto">
               <Link href={SUPPORT_ROUTES.contact} className={PRIMARY_BUTTON_CLASS}>
-                Contact Sales
+                Contact us
               </Link>
             </div>
           </div>

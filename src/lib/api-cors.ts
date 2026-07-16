@@ -1,17 +1,17 @@
 const ALLOWED_ORIGIN =
-  /^https?:\/\/(localhost|127\.0\.0\.1|replii\.ai|www\.replii\.ai|replii-lac\.vercel\.app)(:\d+)?$/;
+  /^https?:\/\/(localhost|127\.0\.0\.1|landed-ai\.com|www\.landed-ai\.com|landed-lac\.vercel\.app)(:\d+)?$/;
 
 export function corsHeaders(request: Request): Headers {
   const headers = new Headers();
   const origin = request.headers.get("origin");
   // Electron file:// / null origin and same-origin server calls send no Origin.
   if (!origin || origin === "null") {
-    headers.set("Access-Control-Allow-Origin", "https://replii.ai");
+    headers.set("Access-Control-Allow-Origin", "https://landed-ai.com");
   } else if (ALLOWED_ORIGIN.test(origin)) {
     headers.set("Access-Control-Allow-Origin", origin);
   } else {
     // Do not reflect unknown origins (no "*").
-    headers.set("Access-Control-Allow-Origin", "https://replii.ai");
+    headers.set("Access-Control-Allow-Origin", "https://landed-ai.com");
   }
   headers.set("Vary", "Origin");
   headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");

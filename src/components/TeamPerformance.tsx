@@ -4,25 +4,25 @@ const columns = [
   {
     title: "Real-time coaching",
     description:
-      "Surface the right response the moment your prospect finishes speaking — not in a post-call recap.",
+      "Surface the right response the moment your interviewer finishes speaking — not in a post-interview recap.",
     icon: BoltIcon,
   },
   {
-    title: "Call review",
+    title: "Interview review",
     description:
-      "Every session is logged with transcripts and deal scores — so managers can coach reps on what worked.",
+      "Every session is logged with transcripts and interview scores — so you can see what worked.",
     icon: ChartIcon,
   },
   {
     title: "Custom playbooks",
     description:
-      "Train Replii on your pitch, objection handlers, and discovery questions for your exact sales motion.",
+      "Train Landed on your resume stories, STAR examples, and role notes for your exact interview prep.",
     icon: BookIcon,
   },
   {
-    title: "Call insights",
+    title: "Interview insights",
     description:
-      "Review transcripts, suggestions used, and key moments after every call to improve faster.",
+      "Review transcripts, suggestions used, and key moments after every interview to improve faster.",
     icon: ChartIcon,
   },
 ];

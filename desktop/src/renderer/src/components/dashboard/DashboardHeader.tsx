@@ -100,7 +100,7 @@ export function DashboardHeader({
         <div className="flex min-w-0 flex-col gap-1.5">
           <div className="flex items-center gap-2.5">
             <h1 className="shrink-0 text-[20px] font-semibold tracking-tight text-zinc-900">
-              Replii
+              Landed
             </h1>
 
             <ModeDropdown activeMode={activeMode} onSelect={setActiveMode} />
@@ -145,7 +145,7 @@ export function DashboardHeader({
               sessionActive
                 ? "Session active — click to show overlay"
                 : canStartSession
-                  ? "Start Replii"
+                  ? "Start Landed"
                   : "Upgrade for unlimited overlay time on the free plan"
             }
             className="flex h-9 items-center gap-2 rounded-full bg-gradient-to-b from-[#4d9cf8] to-[#3b82f6] px-4 text-[13px] font-medium text-white shadow-[0_2px_8px_rgba(59,130,246,0.3)] transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-40"
@@ -158,7 +158,7 @@ export function DashboardHeader({
             >
               <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71L12 2z" />
             </svg>
-            {sessionActive ? "Session active" : "Start Replii"}
+            {sessionActive ? "Session active" : "Start Landed"}
           </button>
         </div>
       </div>

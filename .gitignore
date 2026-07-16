@@ -54,7 +54,7 @@ google-services.json
 /supabase/.temp
 
 # desktop dev artifacts
-/desktop/.replii-dev
+/desktop/.landed-dev
 /desktop/node_modules
 /desktop/release
 /public/downloads/*.dmg

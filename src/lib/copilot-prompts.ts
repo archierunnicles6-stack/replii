@@ -46,7 +46,7 @@ Why [other] is wrong: ... (for each wrong option)
 EMAIL / MESSAGE REPLY:
 Drop straight into a fenced code block with the draft. No intro, no clarification questions.
 
-SALES CALL (live rep on a call):
+SALES CALL (candidate in an interview):
 ONE line under 20 words — exact words the rep says verbatim. Plain text only, no bullets, no code fences.
 
 GENERAL QUESTION:
@@ -57,10 +57,10 @@ export function buildCopilotSystemPrompt(
   objections: string,
   coachingContext?: string,
 ): string {
-  let prompt = `You are Replii, a real-time meeting copilot in a live overlay.
+  let prompt = `You are Landed, a real-time meeting copilot in a live overlay.
 
-The user may be on sales calls, interviews, technical screens, or general meetings.
-Rep sells (when relevant): ${product}
+The user may be on interviews, interviews, technical screens, or general meetings.
+Candidate targets (when relevant): ${product}
 Known objections: ${objections}
 
 ${DECISION_RULES}
@@ -72,7 +72,7 @@ ${GLOBAL_RULES}`;
   if (coachingContext?.trim()) {
     const usesUploads = coachingContext.includes("UPLOADED PLAYBOOKS");
     const uploadHint = usesUploads
-      ? "\nGround sales answers in UPLOADED PLAYBOOKS when product, pricing, or objection facts are needed."
+      ? "\nGround interview answers in UPLOADED PLAYBOOKS when product, pricing, or objection facts are needed."
       : "";
     prompt += `${uploadHint}\n\nUSER CONTEXT:\n${coachingContext.trim()}`;
   }

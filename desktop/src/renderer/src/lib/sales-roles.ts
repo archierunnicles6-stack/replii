@@ -1,13 +1,13 @@
 export const SALES_ROLE_OPTIONS = [
-  "SDR/BDR",
-  "Account Executive",
-  "Full-cycle Account Executive",
+  "Software Engineer",
+  "Product Manager",
+  "Designer",
+  "Data / Analytics",
   "Marketing",
-  "Sales Leader",
-  "Founder/CEO",
+  "Sales / GTM",
   "Operations",
-  "IT Support",
-  "Customer Success",
+  "Student / New grad",
+  "Career switcher",
   "Other",
 ] as const;
 

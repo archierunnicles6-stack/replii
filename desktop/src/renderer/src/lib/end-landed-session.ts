@@ -5,7 +5,7 @@ import {
 } from "../store/useAppStore";
 import type { SalesMode, SuggestionRecord } from "../store/types";
 
-export async function endRepliiSession({
+export async function endLandedSession({
   duration,
   transcript,
   activeMode,
@@ -43,17 +43,17 @@ export async function endRepliiSession({
 
     notifyAppStoreChanged();
 
-    void window.replii?.requestMeetingSummary?.({
+    void window.landed?.requestMeetingSummary?.({
       meetingId: meeting.id,
       transcript,
     });
   } catch (err) {
-    console.error("[replii] Failed to save session:", err);
+    console.error("[landed] Failed to save session:", err);
   } finally {
-    await window.replii?.stopSession();
+    await window.landed?.stopSession();
     useAppStore.getState().setSessionActive(false);
     if (meetingId) {
-      void window.replii?.focusDashboard(`/meetings/${meetingId}`);
+      void window.landed?.focusDashboard(`/meetings/${meetingId}`);
     }
   }
 

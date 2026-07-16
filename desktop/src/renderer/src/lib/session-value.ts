@@ -1,7 +1,7 @@
 import type { MeetingRecord, Plan } from "../store/types";
 import { isPaidPlan } from "../store/types";
 
-/** Session had enough Replii value to warrant a warm upgrade nudge. */
+/** Session had enough Landed value to warrant a warm upgrade nudge. */
 export function isStrongSession(meeting: MeetingRecord): boolean {
   const suggestions = meeting.suggestions?.length ?? 0;
   const uses = meeting.suggestionUses ?? 0;
@@ -19,7 +19,7 @@ export function getMissedQualifierInsight(meeting: MeetingRecord): string | null
     return missed.text;
   }
   if (meeting.objections.length > 0) {
-    return `Prospect raised: "${meeting.objections[0]}" — worth qualifying further next time.`;
+    return `Interviewer raised: "${meeting.objections[0]}" — worth preparing a tighter answer next time.`;
   }
   const improvement = meeting.summarySections?.find((s) =>
     /improve|miss|gap|follow.?up|qualif/i.test(s.heading),
@@ -31,7 +31,7 @@ export function getMissedQualifierInsight(meeting: MeetingRecord): string | null
 }
 
 export function getDealScoreLabel(score: number): string {
-  if (score >= 80) return "Strong call";
+  if (score >= 80) return "Strong interview";
   if (score >= 60) return "Solid momentum";
   if (score >= 40) return "Room to improve";
   return "Keep practicing";
@@ -40,12 +40,12 @@ export function getDealScoreLabel(score: number): string {
 export function getWarmUpgradeMessage(meeting: MeetingRecord): string {
   const uses = meeting.suggestionUses ?? meeting.suggestions?.length ?? 0;
   if (uses >= 3) {
-    return `You used ${uses} suggestions on that call — Pro unlocks unlimited coaching every session.`;
+    return `You used ${uses} suggestions in that interview — Pro unlocks unlimited coaching every session.`;
   }
   if ((meeting.dealScore ?? 0) >= 60) {
-    return `Deal score ${meeting.dealScore} — Pro adds deeper coaching analytics and unlimited sessions.`;
+    return `Interview score ${meeting.dealScore} — Pro adds deeper coaching analytics and unlimited sessions.`;
   }
-  return "Replii is working on your calls — Pro unlocks unlimited sessions and full coaching.";
+  return "Landed is working in your interviews — Pro unlocks unlimited sessions and full coaching.";
 }
 
 export function shouldShowWarmUpgrade(

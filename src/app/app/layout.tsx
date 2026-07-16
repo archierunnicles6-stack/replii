@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
 
 export const metadata: Metadata = {
-  title: "Replii — Live Sales Co-pilot",
+  title: "Landed — Live Interview Co-pilot",
   description:
-    "Real-time AI coaching during sales calls. Live mic, meeting tab audio, GPT suggestions, follow-ups, and recap.",
+    "Real-time AI coaching during interviews. Live mic, meeting tab audio, GPT suggestions, follow-ups, and recap.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    title: "Replii",
+    title: "Landed",
     statusBarStyle: "black-translucent",
   },
 };

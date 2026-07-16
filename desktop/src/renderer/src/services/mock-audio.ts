@@ -5,14 +5,23 @@ export const MOCK_CONVERSATION: Array<{
   speaker: TranscriptLine["speaker"];
   text: string;
 }> = [
-  { speaker: "Prospect", text: "We're already using Salesforce for this." },
-  { speaker: "You", text: "Thanks for joining — walk me through how you're handling sales calls today." },
-  { speaker: "Prospect", text: "It's quite expensive honestly." },
-  { speaker: "You", text: "What would need to change for you to consider switching?" },
-  { speaker: "Prospect", text: "I need to check with my team first." },
-  { speaker: "Prospect", text: "What makes you different from Gong?" },
-  { speaker: "You", text: "We give reps live suggestions during the call, not just post-call analytics." },
-  { speaker: "Prospect", text: "We don't really have budget right now." },
+  { speaker: "Interviewer", text: "Tell me about yourself and what drew you to this role." },
+  {
+    speaker: "You",
+    text: "I've spent the last few years shipping product features end to end.",
+  },
+  {
+    speaker: "Interviewer",
+    text: "Walk me through a time you handled a tough disagreement on a team.",
+  },
+  { speaker: "You", text: "On my last team we disagreed on launch scope — I aligned us on user impact." },
+  { speaker: "Interviewer", text: "How would you design a URL shortener?" },
+  { speaker: "Interviewer", text: "What are your salary expectations for this role?" },
+  {
+    speaker: "You",
+    text: "I'm flexible within market range depending on the full package.",
+  },
+  { speaker: "Interviewer", text: "Do you have any questions for us?" },
 ];
 
 export function isMockAudioEnabled(): boolean {

@@ -56,18 +56,18 @@ const PERMISSIONS: PermissionItem[] = [
     key: "accessibility",
     icon: <BulbIcon />,
     step: 1,
-    title: "Enable Replii shortcuts",
+    title: "Enable Landed shortcuts",
     description:
-      "Replii needs accessibility access so it can appear on any call with one hotkey.",
+      "Landed needs accessibility access so it can appear on any call with one hotkey.",
   },
   {
     key: "microphone",
     icon: <MicIcon />,
     step: 2,
-    title: "Let Replii hear your calls",
+    title: "Let Landed hear your calls",
     description:
-      "Your mic lets Replii coach you in real time. Audio stays on your device.",
-    reassurance: "Choose Replii in System Settings → Privacy → Microphone.",
+      "Your mic lets Landed coach you in real time. Audio stays on your device.",
+    reassurance: "Choose Landed in System Settings → Privacy → Microphone.",
   },
   {
     key: "screen",
@@ -75,7 +75,7 @@ const PERMISSIONS: PermissionItem[] = [
     step: null,
     title: "Hear Zoom / Meet / Teams audio",
     description:
-      "Optional — macOS uses Screen Recording for call audio only. Replii never views your screen.",
+      "Optional — macOS uses Screen Recording for call audio only. Landed never views your screen.",
     reassurance: "Skip for now if you only use your mic — you can add this later.",
   },
 ];
@@ -96,7 +96,7 @@ export function OnboardingPage() {
   const prevGrantedRef = useRef(granted);
 
   const refreshStatus = useCallback(async (options?: { deep?: boolean }) => {
-    const status = await window.replii?.getPermissionStatus?.();
+    const status = await window.landed?.getPermissionStatus?.();
     if (!status) return;
 
     let microphone = status.microphone;
@@ -130,7 +130,7 @@ export function OnboardingPage() {
   }, [completeOnboarding, navigate]);
 
   useEffect(() => {
-    void window.replii?.setDashboardLayout?.("onboarding");
+    void window.landed?.setDashboardLayout?.("onboarding");
   }, []);
 
   useEffect(() => {
@@ -155,9 +155,9 @@ export function OnboardingPage() {
 
   const openSettings = async (key: PermissionKey) => {
     setActiveKey(key);
-    await window.replii?.openPermissionSettings?.(key);
+    await window.landed?.openPermissionSettings?.(key);
     if (key === "microphone" || (key === "screen" && !granted.microphone)) {
-      await window.replii?.ensureMicrophone?.();
+      await window.landed?.ensureMicrophone?.();
     }
     void refreshStatus();
     const delays =
@@ -218,7 +218,7 @@ export function OnboardingPage() {
   const primaryLabel = "Continue";
 
   const handlePrimary = async () => {
-    const status = await window.replii?.getPermissionStatus?.();
+    const status = await window.landed?.getPermissionStatus?.();
     if (!status) return;
 
     let microphone = status.microphone;
@@ -262,7 +262,7 @@ export function OnboardingPage() {
               </h1>
               <p className="mt-2 min-w-0 break-words text-[15px] leading-relaxed text-zinc-500">
                 {requiredGranted
-                  ? "Start your first session now — Replii will coach you live on your next call."
+                  ? "Start your first session now — Landed will coach you live on your next call."
                   : focusPerm.description}
               </p>
 

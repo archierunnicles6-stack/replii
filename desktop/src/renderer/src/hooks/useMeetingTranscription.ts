@@ -4,11 +4,11 @@ import {
   captureCallAudio,
   captureMicrophone,
   confirmMicrophoneAccess,
-  detectRepliiAudioSetup,
+  detectLandedAudioSetup,
   getSupportedRecorderMime,
   isCallAudioSource,
-  type RepliiAudioSetup,
-  type RepliiAudioSource,
+  type LandedAudioSetup,
+  type LandedAudioSource,
 } from "../services/audio-capture";
 import {
   createSpeechDetector,
@@ -146,12 +146,12 @@ class StreamTranscriber {
         : new MediaRecorder(this.stream);
       this.mimeType = this.recorder.mimeType || preferredMime || "audio/webm";
     } catch (err) {
-      console.warn("[replii] MediaRecorder init failed:", err);
+      console.warn("[landed] MediaRecorder init failed:", err);
       try {
         this.recorder = new MediaRecorder(this.stream);
         this.mimeType = this.recorder.mimeType || "audio/webm";
       } catch (fallbackErr) {
-        console.warn("[replii] MediaRecorder fallback failed:", fallbackErr);
+        console.warn("[landed] MediaRecorder fallback failed:", fallbackErr);
         return;
       }
     }
@@ -197,11 +197,11 @@ class StreamTranscriber {
           this.recorder.requestData();
           this.recorder.stop();
         } catch (err) {
-          console.warn("[replii] MediaRecorder segment stop failed:", err);
+          console.warn("[landed] MediaRecorder segment stop failed:", err);
         }
       }, CHUNK_MS);
     } catch (err) {
-      console.warn("[replii] MediaRecorder start failed:", err);
+      console.warn("[landed] MediaRecorder start failed:", err);
     }
   }
 
@@ -264,8 +264,8 @@ export interface MeetingTranscriptionState {
   hearingAudio: boolean;
   isSpeaking: boolean;
   audioCaptureMode: AudioCaptureMode;
-  audioSource: RepliiAudioSource;
-  audioSetup: RepliiAudioSetup | null;
+  audioSource: LandedAudioSource;
+  audioSetup: LandedAudioSetup | null;
 }
 
 export function useMeetingTranscription(
@@ -274,8 +274,8 @@ export function useMeetingTranscription(
   audioCaptureMode: AudioCaptureMode = "auto",
 ): MeetingTranscriptionState & { clear: () => void } {
   const [whisperLines, setWhisperLines] = useState<TranscriptLine[]>([]);
-  const [audioSource, setAudioSource] = useState<RepliiAudioSource>(null);
-  const [audioSetup, setAudioSetup] = useState<RepliiAudioSetup | null>(null);
+  const [audioSource, setAudioSource] = useState<LandedAudioSource>(null);
+  const [audioSetup, setAudioSetup] = useState<LandedAudioSetup | null>(null);
   const [hasMicCapture, setHasMicCapture] = useState(false);
   const [hasCallCapture, setHasCallCapture] = useState(false);
   const [captureError, setCaptureError] = useState<string | null>(null);
@@ -363,7 +363,7 @@ export function useMeetingTranscription(
   }, []);
 
   useEffect(() => {
-    return window.replii?.onMicGranted?.(() => {
+    return window.landed?.onMicGranted?.(() => {
       setMicAccessGranted(true);
       setCaptureError(null);
       setCaptureRetry((n) => n + 1);
@@ -408,7 +408,7 @@ export function useMeetingTranscription(
 
     void (async () => {
       setCaptureError(null);
-      void detectRepliiAudioSetup().then((setup) => {
+      void detectLandedAudioSetup().then((setup) => {
         if (!cancelled) setAudioSetup(setup);
       });
 
@@ -446,7 +446,7 @@ export function useMeetingTranscription(
         } else if (callAudio) {
           setAudioSource(callAudio.source);
           setHasCallCapture(true);
-          startTranscriber(callAudio.stream, sessionStart, "Prospect");
+          startTranscriber(callAudio.stream, sessionStart, "Interviewer");
         } else {
           setCaptureError("screen-blocked");
         }
@@ -465,7 +465,7 @@ export function useMeetingTranscription(
   useEffect(() => {
     if (!active || !captureError) return;
     const id = window.setInterval(async () => {
-      const status = await window.replii?.getPermissionStatus?.();
+      const status = await window.landed?.getPermissionStatus?.();
       if (!status) return;
       if (captureError === "not-allowed" && status.microphone) {
         setMicAccessGranted(true);

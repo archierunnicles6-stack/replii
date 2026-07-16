@@ -20,9 +20,9 @@ const stats = [
 ];
 
 const summary = [
-  "Discovery call with enterprise prospect on Q4 pipeline expansion.",
-  "Archie walked through Replii's real-time coaching and manager review workflow.",
-  "Dylan asked about CRM integration, security, and team rollout timeline.",
+  "Interview with hiring manager for a product role expansion.",
+  "Archie walked through Landed's real-time coaching and manager review workflow.",
+  "Dylan asked about team collaboration, security, and team rollout timeline.",
   "Next step: send pricing proposal and schedule a technical demo for the buying committee.",
 ];
 
@@ -83,7 +83,7 @@ function TranscriptMockup() {
           </div>
 
           <h3 className="mt-4 max-w-[420px] text-[1.05rem] font-semibold leading-[1.35] tracking-[-0.02em] text-[#0a0a0a] md:text-[1.15rem]">
-            Strategic Sales Growth and Client Relationship Management
+            Product Manager Interview — Behavioral Round
           </h3>
 
           <div className="mt-4 flex flex-wrap gap-2">

@@ -90,7 +90,7 @@ export async function transcribeAudioChunk(
     });
 
     if (!res.ok) {
-      console.warn("[replii] Whisper failed:", res.status);
+      console.warn("[landed] Whisper failed:", res.status);
       return null;
     }
 
@@ -100,7 +100,7 @@ export async function transcribeAudioChunk(
     return text;
   } catch (err) {
     console.warn(
-      "[replii] Whisper error:",
+      "[landed] Whisper error:",
       err instanceof Error ? err.message : "failed",
     );
     return null;

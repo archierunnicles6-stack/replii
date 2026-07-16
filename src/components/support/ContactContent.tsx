@@ -23,12 +23,12 @@ const contactOptions = [
   {
     title: "Security",
     description: "Report vulnerabilities or security concerns.",
-    email: "security@replii.ai",
+    email: "security@landed-ai.com",
   },
   {
     title: "Press",
     description: "Media inquiries and press requests.",
-    email: "press@replii.ai",
+    email: "press@landed-ai.com",
   },
 ];
 
@@ -39,7 +39,7 @@ export function ContactContent() {
   const [message, setMessage] = useState("");
 
   const mailtoHref = `mailto:${LEGAL.contact.support}?subject=${encodeURIComponent(
-    `[Replii] ${topic}`,
+    `[Landed] ${topic}`,
   )}&body=${encodeURIComponent(
     `Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\n${message}`,
   )}`;

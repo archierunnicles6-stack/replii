@@ -2,7 +2,7 @@ import { getOpenAIClient } from "@/lib/openai";
 import { OPENAI_LIMITS, OPENAI_MODELS } from "@/lib/openai-config";
 import { requireAiAuth, optionsResponse } from "@/lib/ai-route-guard";
 import { jsonWithCors } from "@/lib/api-cors";
-import type { TranscriptLine } from "@/types/replii";
+import type { TranscriptLine } from "@/types/landed";
 
 export function OPTIONS(request: Request) {
   return optionsResponse(request);
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
 
     const system =
       body.systemPrompt?.trim() ||
-      "You are Replii, a fast AI meeting assistant. Be extremely concise. Give words the user can say or do immediately. No preamble.";
+      "You are Landed, a fast AI meeting assistant. Be extremely concise. Give words the user can say or do immediately. No preamble.";
 
     const maxTokens = Math.min(
       Math.max(32, body.maxTokens ?? OPENAI_LIMITS.assistMaxTokens),

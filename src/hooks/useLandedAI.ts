@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import type { RepliiSuggestion, RecapResponse, TranscriptLine } from "@/types/replii";
+import type { LandedSuggestion, RecapResponse, TranscriptLine } from "@/types/landed";
 
 /** Local demo responses — marketing site does not call OpenAI (no key exposure / no transcript upload). */
-function demoSuggestion(prospectText: string): RepliiSuggestion {
-  const lower = prospectText.toLowerCase();
+function demoSuggestion(interviewerText: string): LandedSuggestion {
+  const lower = interviewerText.toLowerCase();
   let suggestion =
     "That makes sense — what's the biggest risk if this stays unresolved for another quarter?";
   if (lower.includes("price") || lower.includes("expensive") || lower.includes("budget")) {
@@ -35,17 +35,17 @@ function demoSuggestion(prospectText: string): RepliiSuggestion {
 function demoRecap(transcript: TranscriptLine[]): RecapResponse {
   return {
     bullets: [
-      "Discussed current sales challenges and evaluation criteria",
-      "Prospect flagged budget and internal alignment as next hurdles",
-      "Agreed a concise follow-up would help the internal conversation",
+      "Covered background, impact stories, and role motivation",
+      "Interviewer probed a tough teamwork conflict and salary range",
+      "Candidate closed with thoughtful questions about the team",
     ],
-    email: `Hi there,\n\nThanks for the conversation. Based on what we covered (${transcript.length} exchanges in this demo), I'll send a short summary and suggested next step.\n\nBest,\nReplii`,
+    email: `Hi there,\n\nThanks for the interview. Based on what we covered (${transcript.length} exchanges in this demo), I wanted to reiterate my interest and follow up on next steps.\n\nBest,\nLanded`,
     score: 70,
   };
 }
 
-export function useRepliiAI() {
-  const [suggestion, setSuggestion] = useState<RepliiSuggestion | null>(null);
+export function useLandedAI() {
+  const [suggestion, setSuggestion] = useState<LandedSuggestion | null>(null);
   const [followUps, setFollowUps] = useState<string[]>([]);
   const [recap, setRecap] = useState<RecapResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -55,7 +55,7 @@ export function useRepliiAI() {
   const abortRef = useRef<AbortController | null>(null);
 
   const fetchSuggestion = useCallback(
-    async (prospectText: string, _transcript: TranscriptLine[]) => {
+    async (interviewerText: string, _transcript: TranscriptLine[]) => {
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
@@ -64,7 +64,7 @@ export function useRepliiAI() {
       try {
         await new Promise((r) => setTimeout(r, 350));
         if (controller.signal.aborted) return null;
-        const data = demoSuggestion(prospectText);
+        const data = demoSuggestion(interviewerText);
         setSuggestion(data);
         return data;
       } finally {

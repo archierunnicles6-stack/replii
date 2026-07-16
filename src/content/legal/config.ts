@@ -1,22 +1,22 @@
 export const TERMS_VERSION = "2026-06-18" as const;
 
 export const LEGAL = {
-  productName: "Replii",
+  productName: "Landed",
   /** Trading name — not a limited company. */
-  legalEntity: "Replii",
+  legalEntity: "Landed",
   businessStructure:
-    "Replii is operated by its founder as a sole trader. Replii is not a limited company (Ltd), partnership, or corporation.",
-  website: "https://replii.ai",
+    "Landed is operated by its founder as a sole trader. Landed is not a limited company (Ltd), partnership, or corporation.",
+  website: "https://landed-ai.com",
   effectiveDate: "June 18, 2026",
   lastUpdated: "July 14, 2026",
   termsVersion: TERMS_VERSION,
   aiDisclaimerShort:
     "AI can make mistakes. Always review suggestions before you use or repeat them.",
   contact: {
-    legal: "legal@replii.ai",
-    privacy: "privacy@replii.ai",
-    support: "support@replii.ai",
-    dpo: "privacy@replii.ai",
+    legal: "legal@landed-ai.com",
+    privacy: "privacy@landed-ai.com",
+    support: "support@landed-ai.com",
+    dpo: "privacy@landed-ai.com",
   },
   jurisdiction: {
     region: "England and Wales",

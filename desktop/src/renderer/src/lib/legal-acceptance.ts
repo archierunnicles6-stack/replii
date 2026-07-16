@@ -28,6 +28,6 @@ export async function recordTermsAcceptance(userId: string): Promise<void> {
     .eq("id", userId);
 
   if (error) {
-    console.warn("[replii] Could not record terms acceptance:", error.message);
+    console.warn("[landed] Could not record terms acceptance:", error.message);
   }
 }

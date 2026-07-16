@@ -35,7 +35,7 @@ export function AuthPage() {
   const configured = isSupabaseConfigured();
 
   useEffect(() => {
-    void window.replii?.setDashboardLayout?.("onboarding");
+    void window.landed?.setDashboardLayout?.("onboarding");
     if (!welcomeComplete) navigate("/welcome", { replace: true });
   }, [welcomeComplete, navigate]);
 
@@ -115,7 +115,7 @@ export function AuthPage() {
       });
       if (error) throw error;
       if (data.url) {
-        await window.replii?.openExternal?.(data.url);
+        await window.landed?.openExternal?.(data.url);
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Google sign-in failed");
@@ -209,8 +209,8 @@ export function AuthPage() {
       </h1>
       <p className="mt-2 text-[14px] text-zinc-500">
         {mode === "signup"
-          ? "Start closing more deals with Replii"
-          : "Sign in to your Replii account"}
+          ? "Start closing more deals with Landed"
+          : "Sign in to your Landed account"}
       </p>
 
       <button

@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
-import { REPLII_MARKETING_ORIGIN } from "@/lib/replii-urls";
+import { LANDED_MARKETING_ORIGIN } from "@/lib/landed-urls";
 
 const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? REPLII_MARKETING_ORIGIN;
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? LANDED_MARKETING_ORIGIN;
 
 export default function robots(): MetadataRoute.Robots {
   return {

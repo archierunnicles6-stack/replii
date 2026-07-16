@@ -2,18 +2,24 @@ import { DOWNLOAD_RELEASE_TAG } from "./version";
 import type { DownloadPlatform } from "./platform";
 import { APP_VERSION } from "./version";
 
+/** Override with GITHUB_RELEASE_REPO; CI/Vercel usually inject repo identity. */
 const GITHUB_REPO =
-  process.env.GITHUB_RELEASE_REPO?.trim() ?? "archierunnicles6-stack/replii";
+  process.env.GITHUB_RELEASE_REPO?.trim() ||
+  process.env.GITHUB_REPOSITORY?.trim() ||
+  (process.env.VERCEL_GIT_REPO_OWNER?.trim() &&
+  process.env.VERCEL_GIT_REPO_SLUG?.trim()
+    ? `${process.env.VERCEL_GIT_REPO_OWNER.trim()}/${process.env.VERCEL_GIT_REPO_SLUG.trim()}`
+    : "");
 
 /** Preferred asset names per platform (first match wins). */
 const ASSET_PREFERENCES: Record<DownloadPlatform, string[]> = {
   mac: [
-    "Replii.dmg",
-    `Replii-${APP_VERSION}-arm64.dmg`,
-    `Replii-${APP_VERSION}.dmg`,
-    "Replii.zip",
+    "Landed.dmg",
+    `Landed-${APP_VERSION}-arm64.dmg`,
+    `Landed-${APP_VERSION}.dmg`,
+    "Landed.zip",
   ],
-  windows: ["Replii-Setup.exe"],
+  windows: ["Landed-Setup.exe"],
 };
 
 type GitHubReleaseAsset = {
@@ -32,7 +38,7 @@ const CACHE_MS = 5 * 60 * 1000;
 
 const GITHUB_HEADERS = {
   Accept: "application/vnd.github+json",
-  "User-Agent": "replii-download",
+  "User-Agent": "landed-download",
 } as const;
 
 async function fetchReleaseAssets(

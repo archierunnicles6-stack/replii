@@ -62,7 +62,7 @@ export const PRO_CARD_FEATURES: { icon: ProFeatureIcon; label: string }[] = [
 ];
 
 export const ENTERPRISE_SALES_MAILTO =
-  "mailto:sales@replii.ai?subject=Replii%20Enterprise";
+  "mailto:sales@landed-ai.com?subject=Landed%20Enterprise";
 
 export const ENTERPRISE_TAGLINE = "Custom knowledge for teams.";
 
@@ -111,7 +111,7 @@ export const PRICING_TIERS: PricingTier[] = [
     name: "Enterprise",
     priceLabel: "Custom",
     tagline: ENTERPRISE_TAGLINE,
-    cta: "Contact Sales",
+    cta: "Contact us",
     includesLabel: ENTERPRISE_INCLUDES_LABEL,
     features: [...ENTERPRISE_FEATURES],
   },

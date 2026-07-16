@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { CommandKeysGraphic } from "@/components/CommandKeysGraphic";
 
 export const metadata: Metadata = {
-  title: "Replii",
-  description: "Replii keyboard shortcut",
+  title: "Landed",
+  description: "Landed keyboard shortcut",
 };
 
 export default function CommandPage() {

@@ -109,7 +109,7 @@ export function buildAiCoachingContext(
     uploadedBlock,
     companyBlock,
     includeBundled
-      ? `SALES COACHING KNOWLEDGE:\n${BUNDLED_SALES_KNOWLEDGE}`
+      ? `INTERVIEW COACHING KNOWLEDGE:\n${BUNDLED_SALES_KNOWLEDGE}`
       : "",
     hasUploads ? "" : prompt,
   ].filter(Boolean);

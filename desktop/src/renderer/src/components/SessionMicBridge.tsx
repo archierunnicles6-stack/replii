@@ -20,7 +20,7 @@ export function SessionMicBridge() {
 
   const pushNow = () => {
     const t = transcriptionRef.current;
-    window.replii?.pushLiveTranscript?.({
+    window.landed?.pushLiveTranscript?.({
       lines: t.lines,
       interim: t.interim,
       error: t.error,
@@ -43,10 +43,10 @@ export function SessionMicBridge() {
     };
     const onStopped = () => setSessionActive(false);
 
-    const offStarted = window.replii?.onSessionStarted?.(onStarted);
-    const offStopped = window.replii?.onSessionStopped?.(onStopped);
+    const offStarted = window.landed?.onSessionStarted?.(onStarted);
+    const offStopped = window.landed?.onSessionStopped?.(onStopped);
 
-    void window.replii?.getSettings?.().then((s) => {
+    void window.landed?.getSettings?.().then((s) => {
       if (s.sessionActive) onStarted();
     });
 
@@ -57,15 +57,15 @@ export function SessionMicBridge() {
   }, [setSessionActive]);
 
   useEffect(() => {
-    return window.replii?.onSessionListening?.((active) => setListening(active));
+    return window.landed?.onSessionListening?.((active) => setListening(active));
   }, []);
 
   useEffect(() => {
-    return window.replii?.onRequestLiveTranscript?.(() => pushNow());
+    return window.landed?.onRequestLiveTranscript?.(() => pushNow());
   }, []);
 
   useEffect(() => {
-    return window.replii?.onClearLiveTranscript?.(() => transcriptionRef.current.clear());
+    return window.landed?.onClearLiveTranscript?.(() => transcriptionRef.current.clear());
   }, []);
 
   useEffect(() => {
@@ -90,7 +90,7 @@ export function SessionMicBridge() {
     if (!sessionActive || !transcription.error) return;
 
     const retry = window.setInterval(() => {
-      void window.replii?.ensureMicrophone?.().then((granted) => {
+      void window.landed?.ensureMicrophone?.().then((granted) => {
         if (granted) pushNow();
       });
     }, 2000);

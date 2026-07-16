@@ -28,23 +28,23 @@ function pickNewest(candidates) {
 mkdirSync(destDir, { recursive: true });
 
 const macSrc = pickNewest([
-  "Replii.dmg",
-  `Replii-${appVersion}-arm64.dmg`,
-  `Replii-${appVersion}.dmg`,
+  "Landed.dmg",
+  `Landed-${appVersion}-arm64.dmg`,
+  `Landed-${appVersion}.dmg`,
 ]);
 
-const winSrc = pickNewest(["Replii-Setup.exe"]);
+const winSrc = pickNewest(["Landed-Setup.exe"]);
 
 if (macSrc) {
-  copyFileSync(macSrc, path.join(destDir, "Replii.dmg"));
-  console.log(`[sync-downloads] Replii.dmg ← ${path.relative(root, macSrc)}`);
+  copyFileSync(macSrc, path.join(destDir, "Landed.dmg"));
+  console.log(`[sync-downloads] Landed.dmg ← ${path.relative(root, macSrc)}`);
 } else {
   console.warn("[sync-downloads] No Mac installer found — run: npm run desktop:package");
 }
 
 if (winSrc) {
-  copyFileSync(winSrc, path.join(destDir, "Replii-Setup.exe"));
-  console.log(`[sync-downloads] Replii-Setup.exe ← ${path.relative(root, winSrc)}`);
+  copyFileSync(winSrc, path.join(destDir, "Landed-Setup.exe"));
+  console.log(`[sync-downloads] Landed-Setup.exe ← ${path.relative(root, winSrc)}`);
 } else {
   console.warn(
     "[sync-downloads] No Windows installer found — run the Desktop Release GitHub Actions workflow (Windows build)",

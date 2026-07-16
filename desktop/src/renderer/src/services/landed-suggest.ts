@@ -5,7 +5,7 @@ import {
 } from "../lib/prompts";
 import { formatScreenContextBlock } from "./screen-context";
 
-export interface RepliiSuggestion {
+export interface LandedSuggestion {
   suggestion: string;
   health: number;
   talkRatio: number;
@@ -18,7 +18,7 @@ export interface RepliiSuggestion {
 }
 
 interface SuggestTranscriptLine {
-  speaker: "You" | "Prospect" | "Other";
+  speaker: "You" | "Interviewer" | "Other";
   text: string;
   timestamp?: number;
 }
@@ -66,17 +66,17 @@ function computeTalkRatio(transcript: SuggestTranscriptLine[]): number {
 
 function estimateDealHealth(transcript: SuggestTranscriptLine[]): number {
   const you = transcript.filter((t) => t.speaker === "You").length;
-  const prospect = transcript.filter((t) => t.speaker === "Prospect").length;
+  const prospect = transcript.filter((t) => t.speaker === "Interviewer").length;
   const total = you + prospect || 1;
   const youRatio = you / total;
   const balance = 1 - Math.abs(youRatio - 0.45) * 2;
   return Math.round(Math.max(35, Math.min(92, 50 + balance * 40)));
 }
 
-function parseSuggestionJson(raw: string): RepliiSuggestion | null {
+function parseSuggestionJson(raw: string): LandedSuggestion | null {
   try {
     const clean = raw.replace(/```json|```/g, "").trim();
-    const parsed = JSON.parse(clean) as Partial<RepliiSuggestion>;
+    const parsed = JSON.parse(clean) as Partial<LandedSuggestion>;
     if (!parsed.suggestion?.trim()) return null;
     return {
       suggestion: parsed.suggestion.trim(),
@@ -137,14 +137,14 @@ function buildStreamSystemPrompt(
 ): string {
   if (isQuestion) {
     return appendCoachingContext(
-      `Live sales call copilot. Product: ${product}. The prospect asked a direct question. Reply with ONLY the exact words the rep should say to answer it — under 18 words. No quotes, labels, or preamble.`,
+      `Live interview copilot. Product: ${product}. The interviewer asked a direct question. Reply with ONLY the exact words the candidate should say to answer it — under 18 words. No quotes, labels, or preamble.`,
       coachingContext,
     );
   }
 
   if (fast) {
     return appendCoachingContext(
-      `Live sales call copilot. Product: ${product}. Reply with ONLY the exact words the rep should say next (under 18 words). No quotes, labels, or preamble.`,
+      `Live interview copilot. Product: ${product}. Reply with ONLY the exact words the candidate should say next (under 18 words). No quotes, labels, or preamble.`,
       coachingContext,
     );
   }
@@ -161,27 +161,27 @@ No preamble, no bullet lists, no JSON.`,
 }
 
 function buildPipelineUserPrompt(
-  prospectText: string,
+  interviewerText: string,
   transcript: SuggestTranscriptLine[],
   screenContent: string,
   micOnly = false,
 ): string {
   const transcriptBlock = formatTranscriptWindow(transcript);
   const screenBlock = formatScreenContextBlock(screenContent);
-  const speakerLabel = micOnly ? "Speaker just said" : "Prospect just said";
+  const speakerLabel = micOnly ? "Speaker just said" : "Interviewer just said";
 
   return `TRANSCRIPT (last 2 minutes):
 ${transcriptBlock}
 
 ${screenBlock}
 
-${speakerLabel}: "${prospectText}"
+${speakerLabel}: "${interviewerText}"
 
 TASK: Suggest what the user should say next. Under 20 words. Give exact words they can say verbatim. No preamble.`;
 }
 
-export async function getRepliiSuggestion(
-  prospectText: string,
+export async function getLandedSuggestion(
+  interviewerText: string,
   transcript: SuggestTranscriptLine[],
   options: {
     product?: string;
@@ -191,11 +191,11 @@ export async function getRepliiSuggestion(
     micOnly?: boolean;
     signal?: AbortSignal;
   } = {},
-): Promise<RepliiSuggestion | null> {
+): Promise<LandedSuggestion | null> {
   try {
     const { apiPostJson } = await import("../lib/api-client");
-    const data = await apiPostJson<RepliiSuggestion>("/api/suggest", {
-      prospectText,
+    const data = await apiPostJson<LandedSuggestion>("/api/suggest", {
+      interviewerText,
       transcript,
       product: options.product ?? DEFAULT_PRODUCT,
       objections: options.objections ?? DEFAULT_OBJECTIONS,
@@ -217,7 +217,7 @@ export async function getRepliiSuggestion(
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") throw err;
     console.error(
-      "[replii] Suggest API error:",
+      "[landed] Suggest API error:",
       err instanceof Error ? err.message : "failed",
     );
     return null;
@@ -225,8 +225,8 @@ export async function getRepliiSuggestion(
 }
 
 /** Live overlay suggestions via authenticated server API (no client OpenAI key). */
-export async function streamRepliiSuggestion(
-  prospectText: string,
+export async function streamLandedSuggestion(
+  interviewerText: string,
   transcript: SuggestTranscriptLine[],
   options: {
     product?: string;
@@ -239,8 +239,8 @@ export async function streamRepliiSuggestion(
     isQuestion?: boolean;
     signal?: AbortSignal;
   } = {},
-): Promise<RepliiSuggestion | null> {
-  const result = await getRepliiSuggestion(prospectText, transcript, {
+): Promise<LandedSuggestion | null> {
+  const result = await getLandedSuggestion(interviewerText, transcript, {
     product: options.product,
     objections: options.objections,
     coachingContext: options.coachingContext,

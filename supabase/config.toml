@@ -1,16 +1,16 @@
 project_id = "epeitwkgbfabevxyznrh"
 
 [auth]
-site_url = "https://replii.ai"
+site_url = "https://landed-ai.com"
 additional_redirect_urls = [
-  "replii://auth/callback",
-  "replii://**",
+  "landed://auth/callback",
+  "landed://**",
   "http://127.0.0.1:42817/auth/callback",
   "http://localhost:42817/auth/callback",
   "http://localhost:3000/auth/callback",
   "http://localhost:3000/**",
-  "https://replii.ai/auth/callback",
-  "https://replii.ai/**",
+  "https://landed-ai.com/auth/callback",
+  "https://landed-ai.com/**",
 ]
 
 [auth.email]

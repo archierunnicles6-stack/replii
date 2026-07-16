@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * End-to-end smoke test for Replii audio + suggestion pipeline.
+ * End-to-end smoke test for Landed audio + suggestion pipeline.
  * Run: node scripts/test-audio-suggestions.mjs
  */
 import { execSync, spawnSync } from "node:child_process";
@@ -20,18 +20,18 @@ const TEST_PROSPECT_LINES = [
 ];
 
 const MOCK_CONVERSATION = [
-  { speaker: "Prospect", text: "We're already using Salesforce for this." },
-  { speaker: "You", text: "Thanks for joining — walk me through how you're handling sales calls today." },
-  { speaker: "Prospect", text: "It's quite expensive honestly." },
+  { speaker: "Interviewer", text: "We're already using Salesforce for this." },
+  { speaker: "You", text: "Thanks for joining — walk me through how you're handling interviews today." },
+  { speaker: "Interviewer", text: "It's quite expensive honestly." },
   { speaker: "You", text: "What would need to change for you to consider switching?" },
-  { speaker: "Prospect", text: "I need to check with my team first." },
-  { speaker: "Prospect", text: "What makes you different from Gong?" },
-  { speaker: "You", text: "We give reps live suggestions during the call, not just post-call analytics." },
-  { speaker: "Prospect", text: "We don't really have budget right now." },
+  { speaker: "Interviewer", text: "I need to check with my team first." },
+  { speaker: "Interviewer", text: "What makes you different from Gong?" },
+  { speaker: "You", text: "We give reps live suggestions during the call, not just post-interview analytics." },
+  { speaker: "Interviewer", text: "We don't really have budget right now." },
 ];
 
 const DEFAULT_PRODUCT =
-  "AI sales co-pilot that gives live suggestions invisibly during sales calls";
+  "AI interview co-pilot that gives live suggestions invisibly during interviews";
 const DEFAULT_OBJECTIONS =
   "price, already using Salesforce, need to think about it, no budget, need team approval";
 
@@ -48,11 +48,11 @@ function loadApiKey() {
 }
 
 function suggestSystemPrompt(product, objections) {
-  return `You are an elite sales coach embedded in a real-time overlay.
+  return `You are an elite interview coach embedded in a real-time overlay.
 The rep sells: ${product}
 Known objections: ${objections}
 
-The prospect just finished speaking. Give the rep ONE thing to say right now.
+The interviewer just finished speaking. Give the candidate ONE thing to say right now.
 
 Rules:
 - Under 20 words
@@ -77,14 +77,14 @@ Respond ONLY in valid JSON, no markdown, no backticks:
 }`;
 }
 
-function buildPipelineUserPrompt(prospectText, transcript) {
+function buildPipelineUserPrompt(interviewerText, transcript) {
   const transcriptBlock = transcript.length
     ? transcript.map((t) => `${t.speaker}: ${t.text}`).join("\n")
     : "(Conversation just started)";
   return `TRANSCRIPT (last 2 minutes):
 ${transcriptBlock}
 
-Prospect just said: "${prospectText}"
+Interviewer just said: "${interviewerText}"
 
 TASK: Suggest what the user should say next. Under 20 words. Give exact words they can say verbatim. No preamble.`;
 }
@@ -99,7 +99,7 @@ function parseSuggestionJson(raw) {
   };
 }
 
-async function getRepliiSuggestion(apiKey, prospectText, transcript = []) {
+async function getLandedSuggestion(apiKey, interviewerText, transcript = []) {
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -113,7 +113,7 @@ async function getRepliiSuggestion(apiKey, prospectText, transcript = []) {
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: suggestSystemPrompt(DEFAULT_PRODUCT, DEFAULT_OBJECTIONS) },
-        { role: "user", content: buildPipelineUserPrompt(prospectText, transcript) },
+        { role: "user", content: buildPipelineUserPrompt(interviewerText, transcript) },
       ],
     }),
   });
@@ -130,7 +130,7 @@ async function getRepliiSuggestion(apiKey, prospectText, transcript = []) {
   return parsed;
 }
 
-async function streamRepliiSuggestion(apiKey, prospectText, transcript = []) {
+async function streamLandedSuggestion(apiKey, interviewerText, transcript = []) {
   const system = `You are a real-time meeting copilot embedded in a live coaching overlay.
 The rep sells: ${DEFAULT_PRODUCT}
 Known objections: ${DEFAULT_OBJECTIONS}
@@ -151,7 +151,7 @@ No preamble, no bullet lists, no JSON.`;
       stream: true,
       messages: [
         { role: "system", content: system },
-        { role: "user", content: buildPipelineUserPrompt(prospectText, transcript) },
+        { role: "user", content: buildPipelineUserPrompt(interviewerText, transcript) },
       ],
     }),
   });
@@ -220,7 +220,7 @@ async function transcribeAudio(apiKey, filePath) {
   return data.text?.trim() ?? "";
 }
 
-function isLikelyProspectUtterance(text) {
+function isLikelyInterviewerUtterance(text) {
   const trimmed = text.replace(/\s+/g, " ").trim();
   if (trimmed.length < 8) return false;
   if (/\?\s*$/.test(trimmed)) return true;
@@ -249,7 +249,7 @@ function fail(name, err) {
 }
 
 async function main() {
-  console.log("\nReplii audio + suggestions smoke test\n");
+  console.log("\nLanded audio + suggestions smoke test\n");
 
   let apiKey;
   try {
@@ -261,11 +261,11 @@ async function main() {
   }
 
   // 1. Suggestion API — all test lines
-  console.log("\n1. Replii suggestions (JSON API)");
+  console.log("\n1. Landed suggestions (JSON API)");
   const transcript = MOCK_CONVERSATION.slice(0, 4);
   for (const line of TEST_PROSPECT_LINES) {
     try {
-      const result = await getRepliiSuggestion(apiKey, line, transcript);
+      const result = await getLandedSuggestion(apiKey, line, transcript);
       assert(result.suggestion.length > 5, "suggestion too short");
       assert(result.suggestion.split(/\s+/).length <= 30, "suggestion too long");
       assert(result.health >= 0 && result.health <= 100, "invalid health");
@@ -278,7 +278,7 @@ async function main() {
   // 2. Streaming suggestion
   console.log("\n2. Streaming suggestion");
   try {
-    const streamed = await streamRepliiSuggestion(
+    const streamed = await streamLandedSuggestion(
       apiKey,
       "What makes you different from Gong?",
       transcript,
@@ -315,12 +315,12 @@ async function main() {
   // 4. Mock conversation trigger logic
   console.log("\n4. Auto-trigger heuristics");
   try {
-    const prospectLines = MOCK_CONVERSATION.filter((e) => e.speaker === "Prospect");
-    for (const entry of prospectLines) {
-      assert(isLikelyProspectUtterance(entry.text), `should trigger: ${entry.text}`);
+    const interviewerLines = MOCK_CONVERSATION.filter((e) => e.speaker === "Interviewer");
+    for (const entry of interviewerLines) {
+      assert(isLikelyInterviewerUtterance(entry.text), `should trigger: ${entry.text}`);
     }
-    assert(!isLikelyProspectUtterance("ok"), "short ack should not trigger");
-    pass("prospect utterance detection", `${prospectLines.length} lines trigger correctly`);
+    assert(!isLikelyInterviewerUtterance("ok"), "short ack should not trigger");
+    pass("prospect utterance detection", `${interviewerLines.length} lines trigger correctly`);
   } catch (err) {
     fail("prospect utterance detection", err);
   }
@@ -341,9 +341,9 @@ async function main() {
   const accumulated = [];
   for (const entry of MOCK_CONVERSATION) {
     accumulated.push(entry);
-    if (entry.speaker !== "Prospect") continue;
+    if (entry.speaker !== "Interviewer") continue;
     try {
-      const result = await streamRepliiSuggestion(apiKey, entry.text, accumulated);
+      const result = await streamLandedSuggestion(apiKey, entry.text, accumulated);
       assert(result.length > 5, "empty suggestion");
       pass(`mock line: "${entry.text.slice(0, 42)}…"`, `"${result}"`);
     } catch (err) {

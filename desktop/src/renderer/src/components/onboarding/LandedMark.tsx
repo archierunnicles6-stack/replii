@@ -1,9 +1,9 @@
-import repliiMark from "../../assets/replii-mark.png";
+import landedMark from "../../assets/landed-mark.png";
 
-export function RepliiMark() {
+export function LandedMark() {
   return (
     <img
-      src={repliiMark}
+      src={landedMark}
       alt=""
       aria-hidden
       draggable={false}
