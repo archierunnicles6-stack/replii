@@ -10,6 +10,9 @@ import { useIsMobileDevice } from "@/hooks/useIsMobileDevice";
 const baseClassName =
   "inline-flex items-center justify-center rounded-full bg-[#4A90E2] font-medium text-white shadow-[0_4px_14px_rgba(74,144,226,0.35)] transition-colors hover:bg-[#3B7FD4] active:bg-[#356fbc]";
 
+const mobileDesktopClassName =
+  "inline-flex h-12 w-full max-w-[280px] items-center justify-center gap-2.5 rounded-full bg-[#4A90E2] px-7 text-[15px] font-medium text-white shadow-[0_6px_24px_rgba(74,144,226,0.45)] transition-colors hover:bg-[#3B7FD4] active:bg-[#356fbc]";
+
 const sizeClassName = {
   default: "h-12 w-full max-w-sm gap-2.5 px-6 text-[15px] sm:h-11 sm:w-auto",
   sm: "h-10 gap-2 px-3.5 text-[13px] sm:px-5 sm:text-[14px]",
@@ -31,7 +34,7 @@ function WindowsIcon({ className = "h-[17px] w-[17px]" }: { className?: string }
   );
 }
 
-function DesktopIcon({ className = "h-[17px] w-[17px]" }: { className?: string }) {
+function DesktopIcon({ className = "h-[18px] w-[18px]" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
       <rect x="3" y="4" width="18" height="12" rx="2" />
@@ -68,9 +71,12 @@ function DownloadLinkContent({
 
   if (adaptForMobile && isMobile && !platformProp) {
     return (
-      <Link href="/download" className={resolvedClassName}>
-        {!hideIcon && <DesktopIcon />}
-        {children ?? (size === "sm" ? "Desktop" : "Get for desktop")}
+      <Link
+        href="/download"
+        className={className ?? (size === "sm" ? `${baseClassName} ${sizeClassName.sm}` : mobileDesktopClassName)}
+      >
+        {!hideIcon && <DesktopIcon className={size === "sm" ? "h-4 w-4" : "h-[18px] w-[18px]"} />}
+        {children ?? "Get the desktop app"}
       </Link>
     );
   }

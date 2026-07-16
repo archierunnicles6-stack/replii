@@ -2,7 +2,6 @@
 
 import { CommandKeysGraphic } from "./CommandKeysGraphic";
 import { DownloadLink } from "./DownloadLink";
-import { useIsMobileDevice } from "@/hooks/useIsMobileDevice";
 
 export function CTA({
   className = "bg-[#f7f8fa]",
@@ -11,8 +10,6 @@ export function CTA({
   className?: string;
   showGlow?: boolean;
 }) {
-  const isMobile = useIsMobileDevice();
-
   return (
     <section className={`relative overflow-hidden ${className}`}>
       {showGlow ? (
@@ -32,9 +29,7 @@ export function CTA({
             Sales AI that helps during the call, not after.
           </h2>
           <p className="mt-3 text-[15px] text-[#6b7c93] sm:mt-4 sm:text-[16px] md:text-[17px]">
-            {isMobile
-              ? "Replii runs on Mac and Windows. Open this page on your computer to download."
-              : "Try Replii on your next call today."}
+            Try Replii on your next call today.
           </p>
           <div className="mt-7 sm:mt-8">
             <DownloadLink />

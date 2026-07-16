@@ -2,11 +2,8 @@
 
 import { HeroAppPreview } from "./HeroAppPreview";
 import { DownloadLink } from "./DownloadLink";
-import { useIsMobileDevice } from "@/hooks/useIsMobileDevice";
 
 export function Hero() {
-  const isMobile = useIsMobileDevice();
-
   return (
     <section
       id="download"
@@ -24,14 +21,8 @@ export function Hero() {
           calls and logging every session for your review.
         </p>
 
-        <div className="mt-7 flex w-full max-w-md flex-col items-center gap-2.5 sm:mt-8 sm:gap-3">
+        <div className="mt-7 flex w-full max-w-md flex-col items-center sm:mt-8">
           <DownloadLink />
-          {isMobile ? (
-            <p className="max-w-[320px] text-[13px] leading-snug text-[#6b7280]">
-              Desktop app for Mac &amp; Windows. Open this page on your computer to
-              install.
-            </p>
-          ) : null}
         </div>
 
         <div className="mt-10 w-full sm:mt-14 md:mt-16">

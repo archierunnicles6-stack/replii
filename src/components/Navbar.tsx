@@ -1,7 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { RepliiLogo } from "./RepliiLogo";
 import { DownloadLink } from "./DownloadLink";
+import { useIsMobileDevice } from "@/hooks/useIsMobileDevice";
 import { PRICING_PAGE_BG_CLASS } from "@/lib/brand";
 
 const LANDING_LOGO = { width: 1652, height: 460 } as const;
@@ -13,6 +16,9 @@ export function Navbar({
 }) {
   const isLanding = variant === "landing";
   const isPricing = variant === "pricing";
+  const isMobile = useIsMobileDevice();
+  // On mobile landing, the hero owns the "Get the desktop app" CTA — hide nav duplicate.
+  const showNavDownload = !(isLanding && isMobile);
 
   return (
     <header
@@ -41,9 +47,11 @@ export function Navbar({
           )}
         </Link>
 
-        <div className="shrink-0">
-          <DownloadLink size="sm" />
-        </div>
+        {showNavDownload ? (
+          <div className="shrink-0">
+            <DownloadLink size="sm" />
+          </div>
+        ) : null}
       </div>
     </header>
   );
