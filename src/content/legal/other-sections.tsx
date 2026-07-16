@@ -176,7 +176,7 @@ export const cookieSections: LegalSection[] = [
         </LegalP>
         <LegalP>
           <LegalStrong>Cookie inventory (current).</LegalStrong>{" "}
-          <code>replii-cookie-consent</code> (local storage) — stores your consent
+          <code>replii-cookie-consent</code> (local storage, version 2) — stores your consent
           preferences; category: strictly necessary / preference; duration until
           you clear site data or update preferences.
         </LegalP>
