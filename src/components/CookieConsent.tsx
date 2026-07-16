@@ -194,7 +194,7 @@ export function CookieConsent() {
         <div
           role="dialog"
           aria-label="Cookie consent"
-          className="fixed bottom-4 left-4 z-[100] w-[calc(100%-2rem)] max-w-[420px] rounded-xl border border-[#e4e7ec] bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.08)] sm:bottom-6 sm:left-6 sm:p-6"
+          className="fixed bottom-4 left-4 z-[100] w-[calc(100%-2rem)] max-w-[420px] rounded-xl border border-[#e4e7ec] bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.08)] max-[480px]:bottom-[max(1rem,env(safe-area-inset-bottom))] max-[480px]:left-1/2 max-[480px]:w-[calc(100%-1.5rem)] max-[480px]:-translate-x-1/2 sm:bottom-6 sm:left-6 sm:w-[calc(100%-2rem)] sm:translate-x-0 sm:p-6"
         >
           <div className="flex gap-3">
             <InfoIcon />

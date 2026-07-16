@@ -24,8 +24,8 @@ export function Navbar({
             : "fixed top-0 z-50 w-full bg-white"
       }
     >
-      <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-6 px-6">
-        <Link href="/" className="flex shrink-0 items-center">
+      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-3 px-4 sm:h-[72px] sm:gap-6 sm:px-6">
+        <Link href="/" className="flex min-w-0 shrink items-center">
           {isLanding ? (
             <Image
               src="/replii-landing-logo.png"
@@ -34,14 +34,16 @@ export function Navbar({
               height={LANDING_LOGO.height}
               priority
               draggable={false}
-              className="h-8 w-auto"
+              className="h-7 w-auto max-w-[140px] object-contain object-left sm:h-8 sm:max-w-none"
             />
           ) : (
-            <RepliiLogo variant="wordmark" className="h-7 w-auto" />
+            <RepliiLogo variant="wordmark" className="h-6 w-auto sm:h-7" />
           )}
         </Link>
 
-        <DownloadLink size="sm" />
+        <div className="shrink-0">
+          <DownloadLink size="sm" />
+        </div>
       </div>
     </header>
   );
