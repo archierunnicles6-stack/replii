@@ -5,6 +5,7 @@ import {
   safeBillingPageUrl,
 } from "@/lib/billing-return-urls";
 import {
+  lifetimePriceDataLineItem,
   stripePriceIdForPlan,
   type StripeBillingInterval,
   type StripePlanId,
@@ -12,8 +13,9 @@ import {
 import { jsonWithCors, optionsResponse } from "@/lib/api-cors";
 import { requireMatchingUser } from "@/lib/request-auth";
 import { clientKey, rateLimit } from "@/lib/api-rate-limit";
+import type Stripe from "stripe";
 
-const PAID_PLANS = new Set<StripePlanId>(["pro"]);
+const PAID_PLANS = new Set<StripePlanId>(["pro", "lifetime"]);
 
 export function OPTIONS(request: Request) {
   return optionsResponse(request);
@@ -53,20 +55,37 @@ export async function POST(request: Request) {
     }
     const interval: StripeBillingInterval =
       body.interval === "annual" ? "annual" : "monthly";
+    const isLifetime = plan === "lifetime";
 
     const stripe = getStripe();
-    let priceId: string | null = null;
-    try {
-      priceId = stripePriceIdForPlan(plan, interval) ?? null;
-    } catch (err) {
-      console.error("[stripe] price config error:", err);
+    if (!stripe) {
       return jsonWithCors(
         request,
         { error: "Stripe is not configured on the server" },
         { status: 503 },
       );
     }
-    if (!stripe || !priceId) {
+
+    let lineItems: Stripe.Checkout.SessionCreateParams.LineItem[];
+    try {
+      if (isLifetime) {
+        const lifetimePriceId = stripePriceIdForPlan("lifetime");
+        lineItems = lifetimePriceId
+          ? [{ price: lifetimePriceId, quantity: 1 }]
+          : [lifetimePriceDataLineItem()];
+      } else {
+        const priceId = stripePriceIdForPlan(plan, interval) ?? null;
+        if (!priceId) {
+          return jsonWithCors(
+            request,
+            { error: "Stripe is not configured on the server" },
+            { status: 503 },
+          );
+        }
+        lineItems = [{ price: priceId, quantity: 1 }];
+      }
+    } catch (err) {
+      console.error("[stripe] price config error:", err);
       return jsonWithCors(
         request,
         { error: "Stripe is not configured on the server" },
@@ -76,30 +95,35 @@ export async function POST(request: Request) {
 
     const origin = resolveBillingOrigin(request);
     const userId = auth.user.id;
+    const metadata = {
+      userId,
+      plan,
+      ...(isLifetime ? {} : { interval }),
+    };
 
     const session = await stripe.checkout.sessions.create({
-      mode: "subscription",
+      mode: isLifetime ? "payment" : "subscription",
       customer_email:
         body.email?.trim() || auth.user.email || undefined,
-      line_items: [{ price: priceId, quantity: 1 }],
+      line_items: lineItems,
       success_url: normalizeBillingReturnUrl(body.successUrl, origin, {
         plan,
         to: "dashboard",
       }),
       cancel_url: safeBillingPageUrl(body.cancelUrl, origin, "/billing/cancel"),
       client_reference_id: userId,
-      metadata: {
-        userId,
-        plan,
-        interval,
-      },
-      subscription_data: {
-        metadata: {
-          userId,
-          plan,
-          interval,
-        },
-      },
+      metadata,
+      ...(isLifetime
+        ? {
+            payment_intent_data: {
+              metadata,
+            },
+          }
+        : {
+            subscription_data: {
+              metadata,
+            },
+          }),
     });
 
     if (!session.url) {

@@ -5,7 +5,7 @@ export type SalesMode =
   | "negotiation"
   | "enterprise";
 
-export type Plan = "free" | "solo" | "pro" | "undetectable";
+export type Plan = "free" | "solo" | "pro" | "undetectable" | "lifetime";
 
 /** Free tier overlay-on time (seconds). Paid plans are unlimited. */
 export const FREE_OVERLAY_LIMIT_SECONDS = 30 * 60;

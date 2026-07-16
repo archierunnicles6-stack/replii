@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import { planFromStripePriceId } from "@/lib/stripe-plans";
+import { isLifetimePlan, planFromStripePriceId } from "@/lib/stripe-plans";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export type StripeBillingSyncResult = {
@@ -29,6 +29,40 @@ async function planFromSubscription(sub: Stripe.Subscription): Promise<string> {
   return plan === "free" ? sub.metadata?.plan ?? "pro" : plan;
 }
 
+function isCompletedLifetimeSession(session: Stripe.Checkout.Session): boolean {
+  return (
+    session.status === "complete" &&
+    session.mode === "payment" &&
+    (session.payment_status === "paid" ||
+      session.payment_status === "no_payment_required") &&
+    session.metadata?.plan === "lifetime"
+  );
+}
+
+async function findLifetimeCheckoutForUser(
+  stripe: Stripe,
+  userId: string,
+): Promise<StripeBillingSyncResult | null> {
+  const sessions = await stripe.checkout.sessions.list({ limit: 40 });
+  const match = sessions.data.find(
+    (session) =>
+      isCompletedLifetimeSession(session) &&
+      (session.client_reference_id === userId ||
+        session.metadata?.userId === userId),
+  );
+
+  if (!match) return null;
+
+  const customerId =
+    typeof match.customer === "string" ? match.customer : match.customer?.id ?? "";
+
+  return {
+    plan: "lifetime",
+    customerId,
+    subscriptionId: null,
+  };
+}
+
 export async function syncFromStripeCustomer(
   stripe: Stripe,
   userId: string,
@@ -49,6 +83,16 @@ export async function syncFromStripeCustomer(
     };
   }
 
+  // Preserve lifetime one-time purchases when no subscription is active.
+  const lifetime = await findLifetimeCheckoutForUser(stripe, userId);
+  if (lifetime) {
+    return {
+      plan: "lifetime",
+      customerId: lifetime.customerId || customerId,
+      subscriptionId: null,
+    };
+  }
+
   const canceled = subs.data[0];
   if (canceled) {
     return { plan: "free", customerId, subscriptionId: null };
@@ -61,12 +105,13 @@ export async function syncFromRecentCheckout(
   stripe: Stripe,
   userId: string,
 ): Promise<StripeBillingSyncResult | null> {
-  const sessions = await stripe.checkout.sessions.list({ limit: 25 });
+  const sessions = await stripe.checkout.sessions.list({ limit: 40 });
   const match = sessions.data.find(
     (session) =>
       session.status === "complete" &&
-      session.client_reference_id === userId &&
-      session.mode === "subscription",
+      (session.client_reference_id === userId ||
+        session.metadata?.userId === userId) &&
+      (session.mode === "subscription" || isCompletedLifetimeSession(session)),
   );
 
   if (!match) return null;
@@ -77,6 +122,14 @@ export async function syncFromRecentCheckout(
     typeof match.subscription === "string"
       ? match.subscription
       : match.subscription?.id ?? null;
+
+  if (match.mode === "payment" && isCompletedLifetimeSession(match)) {
+    return {
+      plan: "lifetime",
+      customerId: customerId ?? "",
+      subscriptionId: null,
+    };
+  }
 
   if (!customerId) return null;
 
@@ -101,7 +154,7 @@ export async function syncFromCheckoutSession(
   sessionId: string,
 ): Promise<(StripeBillingSyncResult & { userId: string }) | null> {
   const session = await stripe.checkout.sessions.retrieve(sessionId);
-  if (session.status !== "complete" || session.mode !== "subscription") return null;
+  if (session.status !== "complete") return null;
 
   const userId = session.client_reference_id ?? session.metadata?.userId ?? null;
   if (!userId) return null;
@@ -113,6 +166,19 @@ export async function syncFromCheckoutSession(
       ? session.subscription
       : session.subscription?.id ?? null;
 
+  if (session.mode === "payment") {
+    if (!isCompletedLifetimeSession(session) && session.metadata?.plan !== "lifetime") {
+      return null;
+    }
+    return {
+      userId,
+      plan: "lifetime",
+      customerId: customerId ?? "",
+      subscriptionId: null,
+    };
+  }
+
+  if (session.mode !== "subscription") return null;
   if (!customerId) return null;
 
   if (subscriptionId) {
@@ -142,11 +208,23 @@ export async function persistBillingSync(
     return { persisted: false, billingColumnsReady: false };
   }
 
+  // Never downgrade a lifetime entitlement via subscription sync noise.
+  if (synced.plan === "free") {
+    const { data: existing } = await supabase
+      .from("profiles")
+      .select("plan")
+      .eq("id", userId)
+      .maybeSingle();
+    if (isLifetimePlan(existing?.plan)) {
+      return { persisted: true, billingColumnsReady: true };
+    }
+  }
+
   const { error } = await supabase
     .from("profiles")
     .update({
       plan: synced.plan,
-      stripe_customer_id: synced.customerId,
+      stripe_customer_id: synced.customerId || null,
       stripe_subscription_id: synced.subscriptionId,
       updated_at: new Date().toISOString(),
     })
@@ -192,6 +270,19 @@ export async function syncUserBilling(
       profilePlan = profile?.plan ?? "free";
       profileCustomerId = profile?.stripe_customer_id ?? profileCustomerId;
     }
+  }
+
+  // Lifetime profiles are authoritative — skip subscription-based downgrades.
+  if (isLifetimePlan(profilePlan)) {
+    return {
+      synced: {
+        plan: "lifetime",
+        customerId: profileCustomerId ?? "",
+        subscriptionId: null,
+      },
+      billingColumnsReady,
+      profilePlan,
+    };
   }
 
   let synced: StripeBillingSyncResult | null = null;

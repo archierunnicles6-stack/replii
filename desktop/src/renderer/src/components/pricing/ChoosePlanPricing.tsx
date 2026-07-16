@@ -3,6 +3,7 @@ import type { BillingInterval, PricingTierId } from "../../lib/pricing";
 import {
   PRICING_TIERS,
   STARTER_FEATURES,
+  canUpgradeTo,
   normalizeDisplayPlan,
 } from "../../lib/pricing";
 import type { Plan } from "../../store/types";
@@ -10,7 +11,7 @@ import { isPaidPlan } from "../../store/types";
 import { useAppStore } from "../../store/useAppStore";
 import {
   BillingToggle,
-  EnterprisePlanCard,
+  LifetimePlanCard,
   PricingCardColumn,
   PricingCardsRow,
   ProPlanCard,
@@ -61,14 +62,13 @@ export function ChoosePlanPricing({
   loadingTier,
   error,
   onSelect,
-  onContactSales,
   onManageBilling,
   portalLoading,
 }: {
   loadingTier?: PricingTierId | null;
   error?: string | null;
   onSelect: (id: PricingTierId, interval: BillingInterval) => void;
-  onContactSales: () => void;
+  onContactSales?: () => void;
   onManageBilling?: () => void;
   portalLoading?: boolean;
 }) {
@@ -115,21 +115,26 @@ export function ChoosePlanPricing({
           <ProPlanCard
             interval={interval}
             loading={loadingTier === "pro"}
-            isCurrent={displayPlan === "pro"}
+            isCurrent={displayPlan === "pro" || !canUpgradeTo("pro", plan)}
             onSelect={() => onSelect("pro", interval)}
           />
         </PricingCardColumn>
         <PricingCardColumn>
-          <EnterprisePlanCard onContactSales={onContactSales} />
+          <LifetimePlanCard
+            loading={loadingTier === "lifetime"}
+            isCurrent={displayPlan === "lifetime" || !canUpgradeTo("lifetime", plan)}
+            onSelect={() => onSelect("lifetime", interval)}
+          />
         </PricingCardColumn>
       </PricingCardsRow>
 
       <FreePlanStrip currentPlan={plan} />
 
       <p className="mt-4 text-[11px] leading-relaxed text-zinc-400">
-        Paid plans renew automatically until cancelled. Manage or cancel anytime
-        via <span className="font-medium text-zinc-500">Manage billing</span>.
-        Payments are processed by Stripe. By subscribing you agree to our{" "}
+        Pro subscriptions renew automatically until cancelled. Lifetime is a
+        one-time payment. Manage or cancel subscriptions anytime via{" "}
+        <span className="font-medium text-zinc-500">Manage billing</span>.
+        Payments are processed by Stripe. By purchasing you agree to our{" "}
         <button
           type="button"
           onClick={() => openLegalLink(legalLinks.terms)}

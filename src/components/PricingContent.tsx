@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { DownloadLink } from "@/components/DownloadLink";
-import { SUPPORT_ROUTES } from "@/content/legal/config";
-import { priceForInterval, type BillingInterval } from "@/lib/pricing";
+import {
+  LIFETIME_FEATURES,
+  lifetimePriceDisplay,
+  PAID_SUPPORT_PERK,
+  priceForInterval,
+  type BillingInterval,
+} from "@/lib/pricing";
 
 const STARTER_FEATURES = [
   "Limited AI responses",
@@ -16,7 +20,7 @@ const STARTER_FEATURES = [
 const PRO_FEATURES = [
   "Unlimited AI responses",
   "Unlimited access to latest AI models",
-  "Priority support",
+  PAID_SUPPORT_PERK,
   "Undetectable on screen share",
 ];
 
@@ -117,14 +121,14 @@ function BillingToggle({
 export function PricingContent() {
   const [interval, setInterval] = useState<BillingInterval>("monthly");
   const { current, original } = priceForInterval("pro", interval);
+  const lifetime = lifetimePriceDisplay();
 
   return (
     <div className="flex w-full flex-col items-center">
       <BillingToggle interval={interval} onChange={setInterval} />
 
       <p className="mt-6 max-w-[520px] text-center text-[13px] leading-relaxed text-zinc-500">
-        Download the desktop app to get started. Pro subscriptions are managed in the app after
-        signup.
+        Download the desktop app to get started. Paid plans are managed in the app after signup.
       </p>
 
       <div className="mt-10 flex w-full max-w-[1080px] items-stretch gap-5">
@@ -170,18 +174,25 @@ export function PricingContent() {
 
         <div className="flex min-w-0 flex-1">
           <div className={CARD_CLASS}>
-            <h3 className="text-[15px] font-semibold text-zinc-900">Enterprise</h3>
-            <div className="mt-3">
-              <span className="text-[36px] font-semibold leading-none tracking-[-0.03em] text-zinc-900">
-                Custom
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-[15px] font-semibold text-zinc-900">Lifetime</h3>
+              <span className="shrink-0 rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-semibold text-zinc-600">
+                Best value
               </span>
             </div>
-            <p className="mt-4 text-[13px] text-zinc-500">Custom knowledge for teams.</p>
-            <div className="mt-auto">
-              <Link href={SUPPORT_ROUTES.contact} className={PRIMARY_BUTTON_CLASS}>
-                Contact Sales
-              </Link>
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="text-[15px] text-zinc-400 line-through">{lifetime.original}</span>
+              <span className="text-[36px] font-semibold leading-none tracking-[-0.03em] text-zinc-900">
+                {lifetime.current}
+              </span>
             </div>
+            <p className="mt-1 text-[12px] text-zinc-400">One-time payment</p>
+            <DownloadLink className={PRIMARY_BUTTON_CLASS}>Download for Lifetime</DownloadLink>
+            <p className="mt-4 text-[13px] text-zinc-500">Pay once. Own it forever.</p>
+            <FeatureList
+              features={[...LIFETIME_FEATURES]}
+              includesLabel="Everything in Pro, plus..."
+            />
           </div>
         </div>
       </div>
