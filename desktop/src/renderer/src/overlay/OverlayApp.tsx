@@ -8,19 +8,21 @@ import {
   type QuickAction,
   type TranscriptLine,
 } from "../services/ai";
-import { streamRepliiSuggestion } from "../services/replii-suggest";
 import {
   autoTriggerDelayMs,
   buildLiveDisplayText,
   isDirectQuestion,
   normalizeTranscriptText,
-  shouldAutoSuggestLine,
   shouldSuggestFromInterim,
   suggestionTriggerKey,
 } from "../services/transcript";
+import {
+  decideTrigger,
+  runSuggestionPipeline,
+} from "../services/suggestion-pipeline";
+import { shouldAutoSuggestLine } from "../lib/suggestion-types";
 import { clearScreenContext } from "../services/screen-context";
 import { bootstrapOpenAIKey } from "../services/whisper";
-import { OPENAI_LIMITS } from "../lib/openai-config";
 import {
   getEffectiveObjections,
   getEffectiveProduct,
@@ -75,6 +77,7 @@ export function OverlayApp() {
   const lastTriggerKeyRef = useRef<string | null>(null);
   const lastProcessedLineIdRef = useRef<string | null>(null);
   const lastSuggestionAtRef = useRef(0);
+  const lastSuggestionTextRef = useRef("");
   const prevSpeakingRef = useRef(false);
   const suggestDebounceRef = useRef<number | null>(null);
 
@@ -115,6 +118,7 @@ export function OverlayApp() {
     setPhase("idle");
     lastTriggerKeyRef.current = null;
     lastProcessedLineIdRef.current = null;
+    lastSuggestionTextRef.current = "";
     assistAbortRef.current?.abort();
     assistAbortRef.current = null;
     sessionStartRef.current = null;
@@ -245,18 +249,26 @@ export function OverlayApp() {
   );
 
   const runSuggestion = useCallback(
-    (triggerText: string, triggerKey?: string) => {
+    (triggerText: string, triggerKey?: string, line?: TranscriptLine) => {
       const text = normalizeTranscriptText(triggerText);
       if (text.length < 3 || text === "…") return;
 
       const key = triggerKey ?? suggestionTriggerKey(text);
-      if (!key || key === lastTriggerKeyRef.current) return;
+      if (!key) return;
 
-      const isQuestion = isDirectQuestion(text);
-      const cooldownMs = isQuestion
-        ? OPENAI_LIMITS.questionSuggestionCooldownMs
-        : OPENAI_LIMITS.suggestionCooldownMs;
-      if (Date.now() - lastSuggestionAtRef.current < cooldownMs) return;
+      const gate = decideTrigger({
+        triggerText: text,
+        line,
+        transcript: linesRef.current,
+        screenContent: "",
+        hasSystemAudio,
+        hasMic,
+        userSpeaking: false,
+        conversationPaused: !listening,
+        lastTriggerKey: lastTriggerKeyRef.current,
+        silenceMs: 400,
+      });
+      if (!gate.shouldGenerate) return;
 
       assistAbortRef.current?.abort();
       const controller = new AbortController();
@@ -267,26 +279,36 @@ export function OverlayApp() {
       setLoading(true);
       setStreamingText("");
 
-      void streamRepliiSuggestion(text, linesRef.current, {
+      void runSuggestionPipeline({
+        triggerText: text,
+        line,
+        transcript: linesRef.current,
+        screenContent: "",
+        hasSystemAudio,
+        hasMic,
+        userSpeaking: false,
+        conversationPaused: !listening,
         product: aiProduct,
         objections: aiObjections,
         coachingContext: liveCoachingContext,
-        micOnly: !hasSystemAudio && hasMic,
-        fast: true,
-        isQuestion,
+        lastTriggerKey: lastTriggerKeyRef.current,
+        lastSuggestionText: lastSuggestionTextRef.current || undefined,
+        lastSuggestionAt: lastSuggestionAtRef.current || undefined,
         signal: controller.signal,
         onChunk: (chunk) => setStreamingText(chunk),
       })
         .then((result) => {
           if (controller.signal.aborted) return;
-          if (!result) {
+          if (!result || result.suppressed) {
             setLoading(false);
+            setStreamingText("");
             return;
           }
           lastSuggestionAtRef.current = Date.now();
-          lastTriggerKeyRef.current = key;
+          lastTriggerKeyRef.current = result.triggerKey || key;
+          lastSuggestionTextRef.current = result.suggestion;
           suggestionUsesRef.current += 1;
-          const lastLine = linesRef.current[linesRef.current.length - 1];
+          const lastLine = line ?? linesRef.current[linesRef.current.length - 1];
           recordSuggestion(result.suggestion, "auto", {
             triggerText: text,
             health: result.health,
@@ -309,7 +331,17 @@ export function OverlayApp() {
           }
         });
     },
-    [aiObjections, aiProduct, hasMic, hasSystemAudio, liveCoachingContext, clearHideSuggestionTimer, scheduleHideSuggestion, recordSuggestion],
+    [
+      aiObjections,
+      aiProduct,
+      hasMic,
+      hasSystemAudio,
+      listening,
+      liveCoachingContext,
+      clearHideSuggestionTimer,
+      scheduleHideSuggestion,
+      recordSuggestion,
+    ],
   );
 
   const runAssist = useCallback(
@@ -391,6 +423,7 @@ export function OverlayApp() {
       clearHideSuggestionTimer();
       lastTriggerKeyRef.current = null;
       lastProcessedLineIdRef.current = null;
+      lastSuggestionTextRef.current = "";
       assistAbortRef.current?.abort();
       assistAbortRef.current = null;
     });
@@ -409,7 +442,7 @@ export function OverlayApp() {
     if (!shouldAutoSuggestLine(lastLine, hasSystemAudio, hasMic)) return;
 
     lastProcessedLineIdRef.current = lastLine.id;
-    runSuggestion(lastLine.text);
+    runSuggestion(lastLine.text, undefined, lastLine);
   }, [lines, listening, hasSystemAudio, hasMic, runSuggestion]);
 
   useEffect(() => {

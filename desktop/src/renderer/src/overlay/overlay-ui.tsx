@@ -4,6 +4,7 @@ import repliiMark from "../assets/replii-mark.png";
 import { AI_DISCLAIMER_OVERLAY } from "../lib/ai-disclaimer";
 import type { QuickAction } from "../services/ai";
 import type { PillThemeStyles } from "../hooks/usePillBackdrop";
+import { isRichSuggestion, SuggestionRichText } from "./SuggestionRichText";
 
 export { pickAutoAction } from "../services/transcript";
 export type { PillThemeStyles } from "../hooks/usePillBackdrop";
@@ -287,6 +288,24 @@ export function SuggestionPill({
             <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-400" />
             <span className={`overlay-pill-copy text-[15px] ${pillTheme.transcriptMuted}`}>Thinking…</span>
           </div>
+        ) : isRichSuggestion(display) ? (
+          <>
+            <div className="overlay-pill-copy">
+              <SuggestionRichText
+                content={display}
+                bodyClass={pillTheme.body}
+                mutedClass={pillTheme.transcriptMuted}
+              />
+              {loading ? (
+                <span className="ml-0.5 inline-block h-[16px] w-[2px] animate-pulse bg-zinc-500/70" />
+              ) : null}
+            </div>
+            {!loading && display ? (
+              <p className={`overlay-pill-copy mt-2 text-[10px] leading-snug ${pillTheme.transcriptMuted}`}>
+                {AI_DISCLAIMER_OVERLAY}
+              </p>
+            ) : null}
+          </>
         ) : (
           <>
             <p className={`overlay-pill-copy text-[16px] font-semibold leading-snug tracking-[-0.01em] ${pillTheme.body}`}>

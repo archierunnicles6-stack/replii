@@ -33,7 +33,7 @@ export async function POST(request: Request) {
 
     const maxTokens = Math.min(
       Math.max(32, body.maxTokens ?? OPENAI_LIMITS.assistMaxTokens),
-      OPENAI_LIMITS.assistRecapMaxTokens,
+      OPENAI_LIMITS.assistCopilotMaxTokens,
     );
 
     const openai = getOpenAIClient();
