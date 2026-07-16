@@ -5,12 +5,12 @@ export const OPENAI_MODELS = {
 } as const;
 
 export const OPENAI_LIMITS = {
-  suggestMaxTokens: 160,
+  suggestMaxTokens: 280,
   followUpMaxTokens: 160,
   recapMaxTokens: 300,
   assistMaxTokens: 100,
   assistRecapMaxTokens: 280,
-  /** Ceiling for Cluely-style copilot layouts (coding / behavioural / math). */
+  /** Ceiling for interview copilot layouts (coding / behavioural / math). */
   assistCopilotMaxTokens: 1600,
   summaryMaxTokens: 600,
   transcriptLines: 6,

@@ -11,12 +11,13 @@ export interface ConstructedPrompt {
   system: string;
   user: string;
   hint: ContentHint;
-  /** Sales path keeps JSON scoring via /api/suggest. */
+  /** Always false for interview product — use streaming copilot path. */
   useSalesJson: boolean;
 }
 
 /**
  * Prompt construction — style/length live in the prompt, not the UI.
+ * Interview-first: every hint goes through the copilot formatter.
  */
 export function constructSuggestionPrompt(opts: {
   product: string;
@@ -27,8 +28,7 @@ export function constructSuggestionPrompt(opts: {
   hint: ContentHint;
   manualAction?: string;
 }): ConstructedPrompt {
-  const hint = opts.hint;
-  const useSalesJson = hint === "sales";
+  const hint = opts.hint === "sales" ? "general" : opts.hint;
 
   const system = buildCopilotSystemPrompt(
     opts.product,
@@ -52,8 +52,8 @@ export function constructSuggestionPrompt(opts: {
 
 CONTEXT BRIEF:
 ${brief}
-
+Interview type: live interview
 Format reminder: ${hintFormatReminder(hint)}`;
 
-  return { system, user, hint, useSalesJson };
+  return { system, user, hint, useSalesJson: false };
 }

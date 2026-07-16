@@ -34,7 +34,6 @@ function classifyEvent(text) {
   ) {
     return "technical_question";
   }
-  if (/\b(price|expensive|budget|concern|competitor)\b/i.test(t)) return "objection";
   if (isDirectQuestion(t)) return "question";
   if (/\b(hi|hello|hey|good morning)\b/i.test(t) && t.split(/\s+/).length <= 10) {
     return "greeting";
@@ -54,7 +53,12 @@ function shouldTrigger({ text, speaker, hasSystemAudio, lastKey }) {
   if (speaker === "You" && hasSystemAudio && !isDirectQuestion(text)) {
     return { ok: false, reason: "user_speech" };
   }
-  if (speaker === "Prospect" || isDirectQuestion(text) || event === "objection") {
+  if (
+    speaker === "Prospect" ||
+    isDirectQuestion(text) ||
+    event === "technical_question" ||
+    event === "behavioral_question"
+  ) {
     return { ok: true, reason: `event:${event}`, key, event };
   }
   return { ok: false, reason: "no_signal" };
@@ -92,7 +96,6 @@ function shouldSuppress({ userSpeaking, confidence, prev, next, min = 0.45 }) {
 function layoutForEvent(event) {
   if (event === "behavioral_question") return "star";
   if (event === "technical_question") return "code";
-  if (event === "objection") return "sales";
   if (event === "question") return "short";
   return "general";
 }
@@ -103,7 +106,6 @@ function runLogicTests() {
     classifyEvent("Tell me about a time you failed"),
     "behavioral_question",
   );
-  assert.equal(classifyEvent("It's quite expensive honestly"), "objection");
   assert.equal(classifyEvent("Hello, nice to meet you"), "greeting");
   assert.equal(classifyEvent("How would you optimize this?"), "question");
 
@@ -132,7 +134,7 @@ function runLogicTests() {
   assert.equal(dup.reason, "same_question");
 
   const userOnly = shouldTrigger({
-    text: "We can schedule a follow-up next week.",
+    text: "In my last role I owned the payments migration.",
     speaker: "You",
     hasSystemAudio: true,
   });
@@ -156,7 +158,7 @@ function runLogicTests() {
 
   assert.equal(layoutForEvent("behavioral_question"), "star");
   assert.equal(layoutForEvent("technical_question"), "code");
-  assert.equal(layoutForEvent("objection"), "sales");
+  assert.equal(layoutForEvent("question"), "short");
 
   const first = shouldTrigger({
     text: "Explain polymorphism.",
@@ -172,7 +174,7 @@ function runLogicTests() {
   assert.equal(extended.ok, true);
   assert.notEqual(extended.key, first.key);
 
-  console.log("✓ Pipeline logic tests passed");
+  console.log("✓ Interview pipeline logic tests passed");
 }
 
 function main() {

@@ -5,11 +5,17 @@ import type { BuiltContext, ClassifiedUtterance } from "./types";
 
 const TRANSCRIPT_WINDOW_SEC = 90;
 
+function formatSpeakerLabel(speaker: string): string {
+  if (speaker === "You") return "Candidate";
+  if (speaker === "Prospect") return "Interviewer";
+  return speaker;
+}
+
 function formatTranscriptWindow(
   transcript: Array<{ speaker: string; text: string; timestamp?: number }>,
   windowSec = TRANSCRIPT_WINDOW_SEC,
 ): string {
-  if (!transcript.length) return "(Conversation just started)";
+  if (!transcript.length) return "(Interview just started)";
 
   const latestTs =
     transcript[transcript.length - 1]?.timestamp ?? transcript.length;
@@ -25,7 +31,9 @@ function formatTranscriptWindow(
   });
 
   const lines = windowed.length ? windowed : transcript.slice(-12);
-  return lines.map((t) => `${t.speaker}: ${t.text}`).join("\n");
+  return lines
+    .map((t) => `${formatSpeakerLabel(t.speaker)}: ${t.text}`)
+    .join("\n");
 }
 
 const TOPIC_STOPWORDS = new Set([
@@ -104,7 +112,15 @@ function findPreviousAnswer(
 function summarizeRecent(transcript: TranscriptLine[], limit = 4): string | undefined {
   const recent = transcript
     .slice(-limit)
-    .map((l) => `${l.speaker}: ${normalizeTranscriptText(l.text)}`)
+    .map((l) => {
+      const label =
+        l.speaker === "You"
+          ? "Candidate"
+          : l.speaker === "Prospect"
+            ? "Interviewer"
+            : l.speaker;
+      return `${label}: ${normalizeTranscriptText(l.text)}`;
+    })
     .filter((l) => !l.endsWith(":"));
   if (!recent.length) return undefined;
   return recent.join(" · ");
@@ -149,9 +165,10 @@ export function formatContextBrief(ctx: BuiltContext, classified?: ClassifiedUtt
     lines.push(`Event: ${classified.event} (${classified.eventConfidence.toFixed(2)})`);
     lines.push(`Intent: ${classified.intent} (${classified.intentConfidence.toFixed(2)})`);
   }
+  lines.push("Mode: live interview");
   if (ctx.topic) lines.push(`Current topic: ${ctx.topic}`);
-  if (ctx.currentQuestion) lines.push(`Current question: ${ctx.currentQuestion}`);
-  if (ctx.previousAnswer) lines.push(`Previous answer: ${ctx.previousAnswer}`);
+  if (ctx.currentQuestion) lines.push(`Interviewer question: ${ctx.currentQuestion}`);
+  if (ctx.previousAnswer) lines.push(`Candidate previous answer: ${ctx.previousAnswer}`);
   if (ctx.conversationSummary) lines.push(`Recent: ${ctx.conversationSummary}`);
   return lines.join("\n");
 }

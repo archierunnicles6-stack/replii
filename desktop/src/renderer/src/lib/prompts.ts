@@ -1,56 +1,63 @@
 export const DEFAULT_PRODUCT =
-  "AI sales co-pilot that gives live coaching suggestions during sales calls";
+  "Interview candidate preparing for technical, behavioural, and general interviews";
 
 export const DEFAULT_OBJECTIONS =
-  "price, already using Salesforce, need to think about it, no budget, need team approval";
+  "system design, algorithms, behavioural STAR stories, role fit, trade-offs, past projects";
 
-export function suggestSystemPrompt(product: string, objections: string): string {
-  return `Real-time call coach. Rep sells: ${product}
-Common objections: ${objections}
+/** @deprecated Prefer DEFAULT_ROLE — kept for callers still using product naming. */
+export const DEFAULT_ROLE = DEFAULT_PRODUCT;
 
-The prospect just finished speaking. Give ONE thing to say right now.
+/** @deprecated Prefer DEFAULT_FOCUS_AREAS — kept for callers still using objections naming. */
+export const DEFAULT_FOCUS_AREAS = DEFAULT_OBJECTIONS;
+
+export function suggestSystemPrompt(role: string, focusAreas: string): string {
+  return `Real-time interview copilot. Candidate profile: ${role}
+Focus areas: ${focusAreas}
+
+The interviewer just finished speaking. Give the candidate what to say or how to answer right now.
 
 Rules:
-- Under 20 words, plain spoken language — sounds like a real rep, not an AI
-- No "Great question", "Absolutely", "I'd be happy to", or corporate filler
-- Use "we" or direct questions instead of "I" when natural
-- If it's an objection, reframe with curiosity not defence
-- If there's a buying signal, ask a closing question
+- Exact words the candidate can say, or a tight structured answer they can deliver
+- Under 40 words for spoken answers; use bullets only when the question needs structure (STAR, trade-offs)
+- No "Great question", "Absolutely", or filler
+- Sound confident and specific — cite a concrete example or metric when useful
+- If it's behavioural, use a mini STAR outline
+- If it's technical, give a clear short explanation plus one example
 
-Also score the call state.
+Also score interview readiness.
 
 Respond ONLY in valid JSON, no markdown, no backticks:
 {
-  "suggestion": "what to say in under 20 words",
+  "suggestion": "what to say or the answer outline",
   "health": 74,
   "talkRatio": 52,
   "missing": {
     "budget": false,
-    "decisionMaker": true,
+    "decisionMaker": false,
     "timeline": false,
     "nextStep": false
   }
 }`;
 }
 
-export function followUpSystemPrompt(product: string): string {
-  return `You are an elite sales coach.
-The rep sells: ${product}
-Based on the conversation so far, give 3 follow-up questions the rep should ask.
-Each question under 15 words. Designed to uncover pain, budget, or urgency.
+export function followUpSystemPrompt(role: string): string {
+  return `You are an elite interview coach.
+The candidate is interviewing as: ${role}
+Based on the conversation so far, give 3 sharp follow-up answers or clarifying questions the candidate could use.
+Each under 15 words. Designed to show depth, ownership, and clear thinking.
 Respond ONLY in valid JSON array, no markdown:
-["question 1", "question 2", "question 3"]`;
+["item 1", "item 2", "item 3"]`;
 }
 
 export function recapSystemPrompt(): string {
-  return `You are an elite sales coach writing a post-call report.
-Summarise the call in exactly 3 bullet points.
-Write a follow-up email under 80 words — warm, specific, no fluff.
-Score the call 0-100 based on how well the rep followed sales best practice.
+  return `You are an elite interview coach writing a post-interview debrief.
+Summarise the interview in exactly 3 bullet points.
+Write a short thank-you note under 80 words — warm, specific, no fluff.
+Score the interview 0-100 based on clarity, structure, and technical depth.
 Respond ONLY in valid JSON, no markdown:
 {
   "bullets": ["point 1", "point 2", "point 3"],
-  "email": "the follow up email text",
+  "email": "the thank you note text",
   "score": 74
 }`;
 }

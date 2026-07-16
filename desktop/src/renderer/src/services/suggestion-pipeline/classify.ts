@@ -1,10 +1,8 @@
 import {
   detectContentHint,
-  hasSalesSignal,
   type ContentHint,
 } from "../../lib/suggestion-types";
 import {
-  hasObjectionSignal,
   isDirectQuestion,
   normalizeTranscriptText,
 } from "../../lib/text-utils";
@@ -24,15 +22,12 @@ const FOLLOW_UP_PATTERN =
   /\b(and (what|how|why)|what about|how about|can you (also|expand)|tell me more|go (on|deeper)|compared (to|with)|and compare)\b/i;
 
 const TECHNICAL_PATTERN =
-  /\b(polymorphism|dependency injection|algorithm|api|database|latency|throughput|concurrency|typescript|javascript|python|java|react|kubernetes|microservice|oauth|sql|index|cache|distributed|design pattern|big.?o|complexity)\b/i;
+  /\b(polymorphism|dependency injection|algorithm|api|database|latency|throughput|concurrency|typescript|javascript|python|java|react|kubernetes|microservice|oauth|sql|index|cache|distributed|design pattern|big.?o|complexity|system design)\b/i;
 
 const BEHAVIOURAL_PATTERN =
-  /\b(tell me about a time|describe a situation|give me an example|walk me through a time|biggest challenge|greatest weakness|why should we hire|how do you handle conflict|star method)\b/i;
+  /\b(tell me about (a time|yourself)|describe a situation|give me an example|walk me through a time|biggest challenge|greatest weakness|why (should we hire|do you want|this (role|company))|how do you handle conflict|star method|strengths? and weaknesses?)\b/i;
 
-const BUYING_PATTERN =
-  /\b(ready to move|let's do it|send the contract|when can we start|sounds good|interested|next steps|move forward|sign up|purchase|trial|pilot)\b/i;
-
-/** Imperative prompts that act as questions in interviews/calls. */
+/** Imperative prompts that act as questions in interviews. */
 const IMPERATIVE_QUESTION_PATTERN =
   /^(explain|describe|define|compare|implement|walk me through|talk (to me )?about|give me|walk through)\b/i;
 
@@ -54,9 +49,6 @@ function scoreEvent(text: string): { event: UtteranceEventType; confidence: numb
   }
   if (FOLLOW_UP_PATTERN.test(t) && (looksLikeQuestion(t) || t.length >= 12)) {
     return { event: "follow_up", confidence: 0.82 };
-  }
-  if (hasObjectionSignal(t)) {
-    return { event: "objection", confidence: 0.88 };
   }
   if (looksLikeQuestion(t)) {
     return { event: "question", confidence: 0.9 };
@@ -82,12 +74,6 @@ function scoreIntent(
 ): { intent: SpeakerIntent; confidence: number } {
   const t = normalizeTranscriptText(text);
 
-  if (BUYING_PATTERN.test(t)) {
-    return { intent: "buying_signal", confidence: 0.88 };
-  }
-  if (event === "objection" || hasObjectionSignal(t)) {
-    return { intent: "raising_objection", confidence: 0.9 };
-  }
   if (event === "behavioral_question") {
     return { intent: "checking_experience", confidence: 0.9 };
   }
@@ -95,22 +81,19 @@ function scoreIntent(
     return { intent: "testing_knowledge", confidence: 0.9 };
   }
   if (event === "question" && TECHNICAL_PATTERN.test(t)) {
-    return { intent: "testing_knowledge", confidence: 0.8 };
+    return { intent: "testing_knowledge", confidence: 0.85 };
   }
   if (event === "question" || event === "follow_up") {
-    if (hasSalesSignal(t)) {
-      return { intent: "negotiating", confidence: 0.75 };
+    if (BEHAVIOURAL_PATTERN.test(t)) {
+      return { intent: "checking_experience", confidence: 0.8 };
     }
-    return { intent: "testing_knowledge", confidence: 0.7 };
+    return { intent: "testing_knowledge", confidence: 0.75 };
   }
   if (event === "command") {
     return { intent: "giving_instructions", confidence: 0.85 };
   }
   if (event === "greeting" || event === "small_talk") {
     return { intent: "making_conversation", confidence: 0.85 };
-  }
-  if (hasSalesSignal(t)) {
-    return { intent: "negotiating", confidence: 0.7 };
   }
   return { intent: "unknown", confidence: 0.4 };
 }
@@ -119,19 +102,17 @@ function hintFromClassification(
   text: string,
   event: UtteranceEventType,
   screenContent: string,
-  preferSales: boolean,
 ): ContentHint {
   if (event === "behavioral_question") return "behavioural";
   if (event === "technical_question") {
     const detected = detectContentHint(text, screenContent, false);
-    return detected === "general" ? "coding" : detected;
+    return detected === "general" || detected === "sales" ? "coding" : detected;
   }
-  if (event === "objection" || (preferSales && hasSalesSignal(text))) return "sales";
-  return detectContentHint(text, screenContent, preferSales);
+  return detectContentHint(text, screenContent, false);
 }
 
 /**
- * Event detection + intent classification for a completed (or live) utterance.
+ * Event detection + intent classification for interview utterances.
  */
 export function classifyUtterance(
   text: string,
@@ -141,12 +122,11 @@ export function classifyUtterance(
   const normalized = normalizeTranscriptText(text);
   const { event, confidence: eventConfidence } = scoreEvent(normalized);
   const { intent, confidence: intentConfidence } = scoreIntent(normalized, event);
-  const preferSales = opts.preferSales ?? speaker === "Prospect";
+  void opts.preferSales; // ignored — interviews are the product
   const hint = hintFromClassification(
     normalized,
     event,
     opts.screenContent ?? "",
-    preferSales,
   );
 
   return {

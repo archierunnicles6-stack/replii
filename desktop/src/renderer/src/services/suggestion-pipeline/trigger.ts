@@ -55,10 +55,9 @@ function isActionableClassification(classified: ClassifiedUtterance): boolean {
 export function decideTrigger(input: DecideTriggerInput): TriggerResult {
   const text = normalizeTranscriptText(input.triggerText);
   const speaker = input.line?.speaker ?? "Prospect";
-  const preferSales = input.hasSystemAudio && speaker === "Prospect";
   const classified = classifyUtterance(text, speaker, {
     screenContent: input.screenContent,
-    preferSales,
+    preferSales: false,
   });
   const triggerKey = suggestionTriggerKey(text) || `s:${text.toLowerCase()}`;
 

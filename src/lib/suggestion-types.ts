@@ -20,14 +20,11 @@ export const FALLBACK_UNCLEAR_SCREEN =
 export const FALLBACK_IDLE_MEETING =
   "Not sure what you need help with right now.";
 
-const BUYING_SIGNAL_PATTERN =
-  /\b(ready to move|let's do it|send the contract|when can we start|sounds good|interested|next steps|move forward|sign up|purchase|trial|pilot)\b/i;
-
 const BEHAVIOURAL_PATTERN =
-  /\b(tell me about a time|describe a situation|give me an example|walk me through a time|biggest challenge|greatest weakness|why should we hire|how do you handle conflict|star method)\b/i;
+  /\b(tell me about (a time|yourself)|describe a situation|give me an example|walk me through a time|biggest challenge|greatest weakness|why (should we hire|do you want|this (role|company))|how do you handle conflict|star method|strengths? and weaknesses?)\b/i;
 
 const CODING_PATTERN =
-  /\b(implement|algorithm|leetcode|time complexity|space complexity|binary tree|data structure|write a (program|function)|code solution|array|string|hash\s*map|dynamic programming|recursion)\b/i;
+  /\b(implement|algorithm|leetcode|time complexity|space complexity|binary tree|data structure|write a (program|function)|code solution|array|string|hash\s*map|dynamic programming|recursion|system design)\b/i;
 
 const MATH_PATTERN =
   /\b(solve|equation|integral|derivative|probability|calculate|prove that|find the value|simplify|factor|polynomial|matrix)\b/i;
@@ -41,8 +38,17 @@ const EMAIL_PATTERN =
 const SALES_PATTERN =
   /\b(we're|we are|our team|my team|our budget|already using|competitor|gong|salesforce|hubspot|think about|check with|need to check|send over|not ready|next quarter|team approval|decision maker|procurement)\b/i;
 
+const BUYING_SIGNAL_PATTERN =
+  /\b(ready to move|let's do it|send the contract|when can we start|sounds good|interested|next steps|move forward|sign up|purchase|trial|pilot)\b/i;
+
+const TECHNICAL_CONCEPT_PATTERN =
+  /\b(explain|what is|how does|difference between|polymorphism|dependency injection|api|database|concurrency|distributed|design pattern|oauth|cache|microservice)\b/i;
+
 const SCREEN_DEV_PATTERN =
   /(?:function|const |import |export |class |def |typescript|javascript|\.tsx|\.ts|\.py|cursor|vscode|github|npm|error:|warning:|console\.|async |return |interface )/i;
+
+const IMPERATIVE_QUESTION_PATTERN =
+  /^(explain|describe|define|compare|implement|walk me through|talk (to me )?about|give me|walk through)\b/i;
 
 export function isScreenUnclear(screenContent: string): boolean {
   const t = screenContent.trim();
@@ -60,6 +66,7 @@ export function hasReadableScreenContext(screenContent: string): boolean {
   return t.length >= 80;
 }
 
+/** @deprecated Sales signals are legacy — interviews are the default product. */
 export function hasSalesSignal(text: string): boolean {
   const t = normalizeTranscriptText(text);
   return (
@@ -69,21 +76,33 @@ export function hasSalesSignal(text: string): boolean {
   );
 }
 
+export function looksLikeInterviewQuestion(text: string): boolean {
+  const t = normalizeTranscriptText(text);
+  if (!t) return false;
+  return (
+    isDirectQuestion(t) ||
+    IMPERATIVE_QUESTION_PATTERN.test(t) ||
+    BEHAVIOURAL_PATTERN.test(t) ||
+    TECHNICAL_CONCEPT_PATTERN.test(t) ||
+    CODING_PATTERN.test(t)
+  );
+}
+
 export function detectContentHint(
   text: string,
   screenContent = "",
-  preferSales = true,
+  preferSales = false,
 ): ContentHint {
   const t = normalizeTranscriptText(text);
   const combined = `${t}\n${screenContent}`;
 
-  if (preferSales && hasSalesSignal(t)) return "sales";
+  if (BEHAVIOURAL_PATTERN.test(t)) return "behavioural";
   if (SCREEN_DEV_PATTERN.test(screenContent) || CODING_PATTERN.test(combined)) return "coding";
   if (MATH_PATTERN.test(combined)) return "math";
   if (MCQ_PATTERN.test(combined)) return "mcq";
   if (EMAIL_PATTERN.test(combined)) return "email";
-  if (BEHAVIOURAL_PATTERN.test(t)) return "behavioural";
-  if (preferSales && isDirectQuestion(t)) return "sales";
+  if (preferSales && hasSalesSignal(t)) return "sales";
+  if (isDirectQuestion(t) || IMPERATIVE_QUESTION_PATTERN.test(t)) return "general";
   return "general";
 }
 
@@ -99,7 +118,7 @@ export function maxTokensForHint(hint: ContentHint): number {
     case "email":
       return 500;
     case "sales":
-      return 128;
+      return 160;
     default:
       return 600;
   }
@@ -109,8 +128,7 @@ export function hasStrongIntent(text: string, screenContent = ""): boolean {
   const t = normalizeTranscriptText(text);
   const combined = `${t}\n${screenContent}`.toLowerCase();
   if (!t) return false;
-  if (isDirectQuestion(t)) return true;
-  if (hasSalesSignal(t)) return true;
+  if (looksLikeInterviewQuestion(t)) return true;
   if (BEHAVIOURAL_PATTERN.test(t)) return true;
   if (CODING_PATTERN.test(combined)) return true;
   if (MATH_PATTERN.test(combined)) return true;
@@ -149,28 +167,25 @@ export function evaluateSuggestionTrigger(
   if (input.manual) {
     return {
       kind: "generate",
-      hint: detectContentHint(text, input.screenContent, input.hasSystemAudio),
+      hint: detectContentHint(text, input.screenContent, false),
     };
   }
 
-  const question = isDirectQuestion(text);
+  const question = looksLikeInterviewQuestion(text);
   const strong = hasStrongIntent(text, input.screenContent);
   const screenUsable = hasReadableScreenContext(input.screenContent);
-  const preferSales =
-    input.hasSystemAudio &&
-    (input.line?.speaker === "Prospect" || hasSalesSignal(text));
 
   if (question || strong) {
     return {
       kind: "generate",
-      hint: detectContentHint(text, input.screenContent, preferSales),
+      hint: detectContentHint(text, input.screenContent, false),
     };
   }
 
   if (input.hasSystemAudio && input.line?.speaker === "Prospect" && text.length >= 8) {
     return {
       kind: "generate",
-      hint: detectContentHint(text, input.screenContent, true),
+      hint: detectContentHint(text, input.screenContent, false),
     };
   }
 
@@ -198,7 +213,7 @@ export function shouldAutoSuggestLine(
 ): boolean {
   const text = normalizeTranscriptText(line.text);
   if (!text) return false;
-  if (isDirectQuestion(text)) return true;
+  if (looksLikeInterviewQuestion(text)) return true;
   if (hasStrongIntent(text)) return true;
   if (line.speaker === "Prospect" && hasSystemAudio) return text.length >= 8;
   if (!hasSystemAudio && hasMic && text.length >= 8) return true;

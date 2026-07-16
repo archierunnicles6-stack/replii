@@ -89,26 +89,26 @@ function buildPrompt(
 
   const prompts: Record<QuickAction, string> = {
     assist:
-      "Based on the conversation so far, give the user immediate, actionable help. Be concise — under 3 short sentences they can use right now.",
-    say: "Suggest ONE natural thing the user should say next. Conversational, under 2 sentences.",
-    followup: "Suggest 2-3 sharp follow-up questions based on the conversation.",
+      "Based on the interview so far, give the candidate immediate, actionable help. Be concise — under 3 short sentences they can use right now.",
+    say: "Suggest ONE natural thing the candidate should say next. Conversational, under 2 sentences.",
+    followup: "Suggest 2-3 sharp follow-up questions the candidate can ask the interviewer.",
     objection:
-      "The other person raised a concern. Suggest how to handle it with empathy. Give exact words to say.",
-    who: "Based on the conversation, infer who they're talking to and what to ask next.",
-    recap: "Summarize the conversation: key points, decisions, open questions, and recommended next steps.",
-    custom: options.customPrompt ?? "Answer based on the conversation.",
+      "The interviewer raised a tough concern. Suggest how to handle it with clarity and confidence. Give exact words to say.",
+    who: "Based on the conversation, infer who the interviewer is and what to emphasise next.",
+    recap: "Summarize the interview: key questions, strong answers, gaps, and recommended follow-ups.",
+    custom: options.customPrompt ?? "Answer based on the interview conversation.",
   };
 
   const smartHint = options.smartMode
-    ? "\nSmart mode ON — the rep is on a live sales call. Give exact words they can say next. No preamble, no bullet lists. Under 3 sentences."
+    ? "\nSmart mode ON — the candidate is in a live interview. Give exact words they can say next. No preamble. Under 3 sentences."
     : "";
 
   const liveQuestion =
     options.interimText?.trim() && isDirectQuestion(options.interimText);
   const questionHint = liveQuestion
-    ? "\nURGENT — they just asked a direct question (possibly still speaking). Give the exact words to answer it immediately. One short sentence they can say verbatim."
+    ? "\nURGENT — the interviewer just asked a direct question (possibly still speaking). Give the exact words to answer it immediately. One short answer they can say verbatim."
     : action === "say" && transcript.length > 0 && isDirectQuestion(transcript[transcript.length - 1]?.text ?? "")
-      ? "\nThey asked a direct question. Give the exact answer the user should say right now. One short sentence."
+      ? "\nThey asked a direct question. Give the exact answer the candidate should say right now. One short sentence."
       : "";
 
   const langHint = options.outputLanguage && options.outputLanguage !== "English"
@@ -129,7 +129,7 @@ export async function askReplii(
 ): Promise<string> {
   const system =
     options.systemPrompt ??
-    "You are Replii, a fast AI meeting assistant. Be extremely concise. Give words the user can say or do immediately. No preamble.";
+    "You are Replii, a fast AI interview copilot. Be extremely concise. Give words the candidate can say immediately. No preamble.";
 
   try {
     const { apiPostJson } = await import("../lib/api-client");

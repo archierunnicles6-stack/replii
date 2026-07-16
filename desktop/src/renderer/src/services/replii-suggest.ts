@@ -114,7 +114,7 @@ function appendCoachingContext(base: string, coachingContext?: string): string {
   const context = coachingContext.trim();
   const usesUploads = context.includes("UPLOADED PLAYBOOKS");
   const uploadHint = usesUploads
-    ? " Ground answers in UPLOADED PLAYBOOKS when product, pricing, or objection facts are needed."
+    ? " Ground answers in UPLOADED MATERIALS (resume, projects, notes) when asked about experience."
     : "";
   return `${base}${uploadHint}\n\n${context}`;
 }
@@ -137,25 +137,25 @@ function buildStreamSystemPrompt(
 ): string {
   if (isQuestion) {
     return appendCoachingContext(
-      `Live sales call copilot. Product: ${product}. The prospect asked a direct question. Reply with ONLY the exact words the rep should say to answer it — under 18 words. No quotes, labels, or preamble.`,
+      `Live interview copilot. Candidate: ${product}. The interviewer asked a direct question. Reply with ONLY the exact words the candidate should say — under 40 words. No quotes, labels, or preamble.`,
       coachingContext,
     );
   }
 
   if (fast) {
     return appendCoachingContext(
-      `Live sales call copilot. Product: ${product}. Reply with ONLY the exact words the rep should say next (under 18 words). No quotes, labels, or preamble.`,
+      `Live interview copilot. Candidate: ${product}. Reply with ONLY the exact words the candidate should say next (under 40 words). No quotes, labels, or preamble.`,
       coachingContext,
     );
   }
 
   return appendCoachingContext(
-    `You are a real-time meeting copilot embedded in a live coaching overlay.
-The rep sells: ${product}
-Known objections: ${objections}
+    `You are a real-time interview copilot embedded in a live overlay.
+Candidate profile: ${product}
+Focus areas: ${objections}
 
-Give ONE thing to say right now — under 20 words, exact words they can say verbatim.
-No preamble, no bullet lists, no JSON.`,
+Give ONE answer the candidate can deliver right now — under 40 words, exact words they can say verbatim.
+No preamble, no JSON.`,
     coachingContext,
   );
 }
@@ -168,16 +168,16 @@ function buildPipelineUserPrompt(
 ): string {
   const transcriptBlock = formatTranscriptWindow(transcript);
   const screenBlock = formatScreenContextBlock(screenContent);
-  const speakerLabel = micOnly ? "Speaker just said" : "Prospect just said";
+  const speakerLabel = micOnly ? "Speaker just said" : "Interviewer just said";
 
-  return `TRANSCRIPT (last 2 minutes):
+  return `INTERVIEW TRANSCRIPT (last 2 minutes):
 ${transcriptBlock}
 
 ${screenBlock}
 
 ${speakerLabel}: "${prospectText}"
 
-TASK: Suggest what the user should say next. Under 20 words. Give exact words they can say verbatim. No preamble.`;
+TASK: Help the candidate answer. Under 40 words. Exact words they can say verbatim. No preamble.`;
 }
 
 export async function getRepliiSuggestion(

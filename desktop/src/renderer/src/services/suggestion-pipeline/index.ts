@@ -144,42 +144,26 @@ export async function runSuggestionPipeline(
   let rawText = "";
   let health = estimateDealHealth(input.transcript);
   let talkRatio = computeTalkRatio(input.transcript);
-  let missing = emptyMissing();
+  const missing = emptyMissing();
 
-  if (prompt.useSalesJson) {
-    const { getRepliiSuggestion } = await import("../replii-suggest");
-    const sales = await getRepliiSuggestion(input.triggerText, input.transcript, {
-      product,
-      objections,
-      coachingContext: input.coachingContext,
-      micOnly,
-      signal: input.signal,
-    });
-    if (!sales?.suggestion) return null;
-    rawText = sales.suggestion;
-    health = sales.health;
-    talkRatio = sales.talkRatio;
-    missing = sales.missing;
-    input.onChunk?.(rawText);
-  } else {
-    const maxTokens = Math.min(
-      Math.max(maxTokensForHint(trigger.hint), OPENAI_LIMITS.assistMaxTokens),
-      OPENAI_LIMITS.assistCopilotMaxTokens,
-    );
-    const text = await generateCopilotText(
-      prompt.system,
-      prompt.user,
-      maxTokens,
-      input.signal,
-      input.onChunk,
-    );
-    if (!text) return null;
-    rawText = text;
-  }
+  // Interview product: always use the copilot path (structured answers by hint).
+  const maxTokens = Math.min(
+    Math.max(maxTokensForHint(prompt.hint), OPENAI_LIMITS.assistMaxTokens),
+    OPENAI_LIMITS.assistCopilotMaxTokens,
+  );
+  const text = await generateCopilotText(
+    prompt.system,
+    prompt.user,
+    maxTokens,
+    input.signal,
+    input.onChunk,
+  );
+  if (!text) return null;
+  rawText = text;
 
   const structured = formatStructuredSuggestion(
     rawText,
-    trigger.hint,
+    prompt.hint,
     confidence,
   );
 
@@ -200,7 +184,7 @@ export async function runSuggestionPipeline(
       health,
       talkRatio,
       missing,
-      hint: trigger.hint,
+      hint: prompt.hint,
       triggerKey: trigger.triggerKey,
       classified: trigger.classified,
       suppressed: true,
@@ -214,7 +198,7 @@ export async function runSuggestionPipeline(
     health,
     talkRatio,
     missing,
-    hint: trigger.hint,
+    hint: prompt.hint,
     triggerKey: trigger.triggerKey,
     classified: trigger.classified,
   };

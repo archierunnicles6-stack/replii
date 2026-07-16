@@ -15,7 +15,8 @@ export function layoutForHint(hint: ContentHint): LayoutKind {
     case "email":
       return "email";
     case "sales":
-      return "sales";
+      // Legacy — treat as short spoken interview answer.
+      return "short";
     default:
       return "general";
   }
@@ -57,13 +58,13 @@ export function formatStructuredSuggestion(
   const layout = layoutForHint(hint);
   const lines = cleaned.split("\n").filter((l) => l.trim());
   const bullets = extractBullets(cleaned);
-  const title = layout === "sales" ? undefined : extractTitle(lines);
+  const title = layout === "short" ? undefined : extractTitle(lines);
 
   let summary = cleaned;
   if (title && lines.length > 1) {
     summary = lines.slice(1).join("\n").trim() || cleaned;
   }
-  if (layout === "sales") {
+  if (layout === "short") {
     summary = cleaned.split("\n")[0]?.trim() || cleaned;
   }
 

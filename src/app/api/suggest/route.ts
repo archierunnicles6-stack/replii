@@ -52,7 +52,7 @@ export async function POST(request: Request) {
 
     let systemPrompt = suggestSystemPrompt(product, objections);
     if (body.coachingContext?.trim()) {
-      systemPrompt += `\n\nCoaching style for this call:\n${body.coachingContext.trim()}`;
+      systemPrompt += `\n\nCandidate context for this interview:\n${body.coachingContext.trim()}`;
     }
 
     const openai = getOpenAIClient();
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
         { role: "system", content: systemPrompt },
         {
           role: "user",
-          content: `Recent conversation:\n${recentTranscript}\n\nProspect just said: "${prospectText}"\n\nWhat should the rep say?`,
+          content: `Recent interview transcript:\n${recentTranscript}\n\nInterviewer just said: "${prospectText}"\n\nWhat should the candidate say?`,
         },
       ],
     });

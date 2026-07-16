@@ -29,7 +29,7 @@ export async function POST(request: Request) {
 
     const system =
       body.systemPrompt?.trim() ||
-      "You are Replii, a fast AI meeting assistant. Be extremely concise. Give words the user can say or do immediately. No preamble.";
+      "You are Replii, a fast AI interview copilot. Be extremely concise. Give words the candidate can say immediately. No preamble.";
 
     const maxTokens = Math.min(
       Math.max(32, body.maxTokens ?? OPENAI_LIMITS.assistMaxTokens),
